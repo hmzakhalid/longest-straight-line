@@ -5,6 +5,7 @@
 \usepackage{booktabs}
 \usepackage{siunitx}
 \usepackage{xcolor}
+\PassOptionsToPackage{hyphens}{url}
 \usepackage[colorlinks=true,allcolors=blue!45!black]{hyperref}
 \usepackage[numbers]{natbib}
 \sisetup{group-separator={,},group-minimum-digits=4}
@@ -18,6 +19,7 @@
 \newcommand{\GSHHGSEAROWS}{\midrule GSHHG: our OpenStreetMap record line & 32,071.1 & 32,071.1 & 0 \\ \textbf{GSHHG: best geodesic (this search)} & \textbf{\GSHHGSEA} & \textbf{\GSHHGSEA} & \textbf{0} \\}
 \newcommand{\GSHHGSEA}{32,078.07}
 \newcommand{\RASTERCHECK}{Densifying 20,000 random coastline lines to about \SI{50}{m} spacing gave 2,457,150 points for OpenStreetMap and 5,230,177 for GSHHG; none fell outside a coast cell.}
+\newcommand{\doi}[1]{doi:\href{https://doi.org/#1}{#1}}
 \newcommand{\CODEURL}{\url{https://github.com/hmzakhalid/longest-straight-line}}
 
 \newtheorem{lemma}{Lemma}
@@ -316,20 +318,27 @@ alone. Map data \copyright\ OpenStreetMap contributors, available under the Open
 
 \bibliographystyle{plainnat}
 \begin{thebibliography}{9}
-\bibitem[Anderson(2012)]{reddit2012} P.~Anderson (u/kepleronlyknows). The longest straight line you can
-  sail. r/MapPorn, Reddit, 2012.
+\raggedright
+\bibitem[kepleronlyknows(2012)]{reddit2012} kepleronlyknows (Reddit user). The longest straight line: you
+  can sail almost 20,000 miles in a straight line from Pakistan to the Kamchatka Peninsula, Russia.
+  r/MapPorn, 29 December 2012.
+  \url{https://www.reddit.com/r/MapPorn/comments/15mwai/}.
 \bibitem[Chabukswar and Mukherjee(2018)]{chabukswar2018} R.~Chabukswar and K.~Mukherjee. Longest straight
   line paths on water or land on the Earth. arXiv:1804.07389, 2018.
 \bibitem[Amante and Eakins(2009)]{etopo1} C.~Amante and B.~W. Eakins. ETOPO1 1 arc-minute global relief
-  model. NOAA Technical Memorandum NESDIS NGDC-24, 2009.
+  model: procedures, data sources and analysis. NOAA Technical Memorandum NESDIS NGDC-24, 2009.
+  \doi{10.7289/V5C8276M}.
 \bibitem[{Guinness World Records}()]{guinness} Guinness World Records. Longest straight line that can be
-  sailed. Record 113423.
+  sailed. \url{https://www.guinnessworldrecords.com/world-records/113423-longest-straight-line-that-can-be-sailed}.
 \bibitem[Karney(2013)]{karney2013} C.~F.~F. Karney. Algorithms for geodesics. \emph{Journal of Geodesy},
-  87:43--55, 2013.
-\bibitem[{PROJ contributors}(2025)]{proj} PROJ contributors. PROJ coordinate transformation software.
+  87:43--55, 2013. \doi{10.1007/s00190-012-0578-z}.
+\bibitem[{PROJ contributors}(2026)]{proj} PROJ contributors. PROJ coordinate transformation software
+  library. Open Source Geospatial Foundation. \url{https://proj.org}, \doi{10.5281/zenodo.5884394}.
 \bibitem[Wessel and Smith(1996)]{gshhg} P.~Wessel and W.~H.~F. Smith. A global, self-consistent,
   hierarchical, high-resolution shoreline database. \emph{J. Geophys. Res.}, 101(B4):8741--8743, 1996.
-\bibitem[Luis(2025)]{gmtjl} J.~Luis. The longest sail. GMT.jl documentation tutorial, 2025.
+  \doi{10.1029/96JB00104}.
+\bibitem[Luis(2025)]{gmtjl} J.~Luis. The longest sail. GMT.jl documentation, tutorial, 2025.
+  \url{https://www.generic-mapping-tools.org/GMTjl_doc/tutorials/longest_sail/longestsail.html}.
 \end{thebibliography}
 
 \end{document}

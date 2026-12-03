@@ -7,6 +7,7 @@ flattened Earth: true geodesics on the WGS84 ellipsoid, checked against OpenStre
 coastline, with a branch-and-bound search that covers every geodesic on Earth.
 
 Paper: [`paper/main.pdf`](paper/main.pdf). Its LaTeX source is in [`paper/`](paper/).
+Interactive globe: **[hmzakhalid.github.io/longest-straight-line](https://hmzakhalid.github.io/longest-straight-line/)**.
 
 ![The longest straight line at sea, from Pakistan to Kamchatka, on three globes](docs/globe.png)
 
@@ -70,7 +71,7 @@ The paper has the full method, with a formula for every measurement (Sections 3â
 | [`scripts/`](scripts/) | Download the data, build rasters, run a configuration end to end, package the paper for arXiv. |
 | [`out/`](out/) | Results as JSON. The OpenStreetMap sea run is at the top level; other runs are in `out/<dataset>-<medium>[-suezfilled][-lakesN][-eurasia]/`. |
 | [`paper/`](paper/) | LaTeX source, figures and the built PDF. |
-| [`site/`](site/) | An interactive globe of the sea lines. Serve it with `python3 -m http.server -d site`. |
+| [`site/`](site/) | The interactive globe, published to [GitHub Pages](https://hmzakhalid.github.io/longest-straight-line/). Locally: `python3 -m http.server -d site`. |
 
 Key result files:
 
@@ -121,15 +122,18 @@ $PY src/scan_paper.py                           # re-tests the 2018 line; first 
 $PY src/bnb.py ellipsoid --lb 32062.08          # raster branch and bound, 16' to 30"
 $PY src/bnb_exact.py ellipsoid --lb 32079.88 --levels 6   # sub-raster levels with exact checks
 $PY src/refine.py ellipsoid                     # exact check of the survivors, polish
-$PY src/certify.py                              # 1 m chord tolerance, 1 m end pieces
-$PY src/pinch.py                                # closest approaches to land
+$PY src/bnb.py sphere --lb 32083.0              # the same search on the 2018 paper's sphere
+$PY src/bnb_exact.py sphere --lb 32098.73 --levels 6
+$PY src/refine.py sphere
+$PY src/certify.py                              # both models: 1 m chord tolerance, 1 m end pieces
 $PY src/margin.py ellipsoid --margin 1          # best line keeping 1 km clear (heuristic)
 $PY src/margin_local.py --margin 1              # local polish of that line
+$PY src/margin.py ellipsoid --margin 0.1        # the same for 100 m
+$PY src/margin_local.py --margin 0.1
+$PY src/pinch.py                                # closest approaches to land, both models
 $PY src/on_earth.py                             # sphere-model lines measured on the ellipsoid
 $PY src/proof_m12.py                            # numerical check for the lemma's constant
 ```
-
-Swap `ellipsoid` for `sphere` to run the 2018 paper's Earth model on the same coastline.
 
 **Everything else** runs through [`scripts/run.sh`](scripts/run.sh). It finds a lower bound from known
 lines, then runs the raster stage, an exact scan of the best raster cells and the sub-raster stage, and
@@ -148,7 +152,8 @@ $PY src/earlier_lines.py                                                    # ea
 `SL_WRAP="nice -n 10"`. [`src/lbpolish.py`](src/lbpolish.py) can raise the bar from the exact stage's
 survivors if a run stalls. The `--lb` values in the sea commands are the bars that run used, each the
 length of a line already verified on that coastline: 32,062.08 km is `best_local_ellipsoid` in
-`scan_paper.json`, and 32,079.88 km is a line verified earlier in that run. On a newer
+`scan_paper.json`, 32,083.0 km is the 2018 line itself on the sphere, and 32,079.88 km and 32,098.73 km
+are lines verified earlier in those runs. On a newer
 coastline, take them from your own outputs instead, or use `scripts/run.sh osm water ellipsoid`,
 which works out its bars itself.
 

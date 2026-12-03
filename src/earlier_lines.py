@@ -2,7 +2,7 @@
 
 The 2018 land great circle (Jinjiang - Sagres) and Wikipedia's Liberia - Wenzhou great
 circle, on the sphere and as the geodesic with the same (azimuth, node), with the Suez
-Canal as sea and as crossable. Writes out/earlier_land_lines.json.
+Canal as sea and as crossable. Writes earlier_land_lines.json to $SL_OUT (default out/).
 """
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.dirname(_os.path.abspath(__file__)))
@@ -24,4 +24,6 @@ for suez in (False, True):
             key = f"{name} | {model} | suez {'crossable' if suez else 'sea'}"
             out[key] = dict(length_km=r["length_km"], start=r["start"], end=r["end"], a=a, lon0=l)
             print(f"{key:80s} {r['length_km']:10.2f} km")
-json.dump(out, open(os.path.join(ROOT, "out", "earlier_land_lines.json"), "w"), indent=1)
+out_dir = os.environ.get("SL_OUT", os.path.join(ROOT, "out"))
+os.makedirs(out_dir, exist_ok=True)
+json.dump(out, open(os.path.join(out_dir, "earlier_land_lines.json"), "w"), indent=1)

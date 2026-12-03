@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Build the 30" land/coast rasters for one coastline dataset.
 #   usage: scripts/prepare.sh <osm|gshhg> [lakes_km2]
-# With lakes_km2 (e.g. 100), also rasterise GSHHG lakes at least that big (land runs that avoid lakes).
+# With lakes_km2 (e.g. 100), also rasterise GSHHG lakes at least that big (land runs that avoid lakes);
+# that needs the GSHHG lake polygons, so run scripts/prepare.sh gshhg first.
 # Set SL_WRAP to prefix every step, e.g. SL_WRAP="nice -n 10" to run at low priority.
 set -euo pipefail
 cd "$(dirname "$0")/.."

@@ -10,6 +10,8 @@ Paper: [`paper/main.pdf`](paper/main.pdf). Its LaTeX source is in [`paper/`](pap
 
 ![The longest straight line at sea, from Pakistan to Kamchatka, on three globes](docs/globe.png)
 
+<sub>Coastlines in all images: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.</sub>
+
 ## Results
 
 OpenStreetMap coastline of 2 December 2026, WGS84 geodesics.
@@ -37,7 +39,7 @@ OpenStreetMap coastline of 2 December 2026, WGS84 geodesics.
 - **A second coastline.** On GSHHG 2.3.7 (with OpenStreetMap south of 60°S) the sea record is
   32,078.07 km, with ceiling 32,078.16 km.
 - **The sphere model.** On the same coastline, the best great circle on a 6,371 km sphere is 32,098.955 km
-  (ceiling 32,099.08 km). On the ellipsoid that great circle measures 32,079.5 km and bends 29.9 km.
+  (ceiling 32,099.09 km). On the ellipsoid that great circle measures 32,079.5 km and bends 29.9 km.
 
 ![The two land records, and how the Suez-crossable line crosses the canal](docs/land.png)
 
@@ -98,9 +100,14 @@ minutes; the land runs take hours.
 ```bash
 python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt
 scripts/download_data.sh            # OpenStreetMap land polygons + coastlines, GSHHG 2.3.7
-scripts/prepare.sh osm 100          # 30" rasters (and GSHHG lakes >= 100 km2, for the lake version)
-scripts/prepare.sh gshhg            # GSHHG prepared like OpenStreetMap
+scripts/prepare.sh gshhg            # GSHHG prepared like OpenStreetMap, plus its lake polygons
+scripts/prepare.sh osm 100          # 30" rasters, plus GSHHG lakes >= 100 km2 for the lake version
+export SL_OUT=$PWD/results          # new results go here; the published ones in out/ stay untouched
+PY=".venv/bin/python -I"
 ```
+
+Every step below writes to `$SL_OUT`. A step whose output is already there is skipped, so an
+interrupted run resumes. Start from an empty `results/` for a clean run.
 
 OpenStreetMap publishes a new coastline every day. Today's download will not match the 2 December 2026
 snapshot used here: the paper's Appendix A gives its SHA-256 hashes. Lengths can shift by metres where
@@ -109,7 +116,6 @@ the coast has been edited since then.
 **Sea.** These are the steps the OpenStreetMap sea run used, in order:
 
 ```bash
-PY=".venv/bin/python -I"
 $PY src/test_bound.py 400                       # checks the displacement bound (random lines + cell corners)
 $PY src/scan_paper.py                           # re-tests the 2018 line; first lower bound
 $PY src/bnb.py ellipsoid --lb 32062.08          # raster branch and bound, 16' to 30"
@@ -140,16 +146,23 @@ $PY src/earlier_lines.py                                                    # ea
 
 `SL_WORKERS` sets the number of processes. `SL_WRAP` puts a prefix before every step, for example
 `SL_WRAP="nice -n 10"`. [`src/lbpolish.py`](src/lbpolish.py) can raise the bar from the exact stage's
-survivors if a run stalls.
+survivors if a run stalls. The `--lb` values in the sea commands are the bars that run used, each the
+length of a line already verified on that coastline: 32,062.08 km is `best_local_ellipsoid` in
+`scan_paper.json`, and 32,079.88 km is a line verified earlier in that run. On a newer
+coastline, take them from your own outputs instead, or use `scripts/run.sh osm water ellipsoid`,
+which works out its bars itself.
 
 **Figures and paper:**
 
 ```bash
-$PY src/figures.py out paper     # all figures, plus paper/figvals.tex
-$PY src/viz_data.py && cp out/viz/*.json site/   # data for the globe page
-cd paper && pdflatex main && pdflatex main     # or: tectonic main.tex
-scripts/make_arxiv.sh            # paper/arxiv.tar.gz; stops if a placeholder is left
+$PY src/viz_data.py                                # globe data, in $SL_OUT/viz
+cp "$SL_OUT"/viz/*.json site/                      # for the page in site/
+$PY src/figures.py "$SL_OUT" paper                 # all figures, plus paper/figvals.tex
+(cd paper && pdflatex main && pdflatex main)       # or: (cd paper && tectonic main.tex)
+scripts/make_arxiv.sh                              # paper/arxiv.tar.gz; stops if a placeholder is left
 ```
+
+To redraw the published figures from the published results, use `$PY src/figures.py out paper`.
 
 Software versions are pinned in [`requirements.txt`](requirements.txt), matching the paper's
 Appendix A.

@@ -8,7 +8,7 @@
 \usepackage[colorlinks=true,allcolors=blue!45!black]{hyperref}
 \usepackage[numbers]{natbib}
 \sisetup{group-separator={,},group-minimum-digits=4}
-% values filled when the second-round runs land
+% headline values, used in the abstract and the sections
 \newcommand{\SEAOSM}{\SI{32079.93}{km}}
 \newcommand{\SEAGAP}{\SI{127}{m}}
 \input{figvals}
@@ -78,7 +78,7 @@ This note removes all three. Our contributions:
 WGS84 geodesic record and the 2018 great circle. They look alike at this scale but are different lines: the
 2018 curve passes up to \SI{\FVmapsep}{km} from the record, and bends up to \SI{\FVdrift}{km} away from the
 geodesic that shares its own start and heading (Figure~\ref{fig:drift}). Land: the record if the Suez Canal may be crossed (Liberia to Fujian) and the record
-with the coastline as mapped (Portugal to Fujian).}
+with the coastline as mapped (Portugal to Fujian). Coastlines in this and all later maps: \copyright\ OpenStreetMap contributors, \url{https://www.openstreetmap.org/copyright}.}
 \label{fig:map}
 \end{figure}
 
@@ -301,7 +301,8 @@ The author used AI systems throughout this work and takes responsibility for all
 Opus 5.5 (Anthropic) wrote and ran the search code and drafted the text; Claude Fable (Anthropic) reviewed
 the plan; Codex with GPT-6.1 (OpenAI) independently checked the code and the claims and found defects in
 the certification step, the land runs and the figures, all fixed; Gemini 4 Neon (Google) ran a separate blind search from the 2018 paper
-alone. Map data \copyright\ OpenStreetMap contributors, available under the Open Database License.
+alone. Map data \copyright\ OpenStreetMap contributors, available under the Open Database License
+(\url{https://www.openstreetmap.org/copyright}). GSHHG is by Wessel and Smith \citep{gshhg}.
 
 \appendix
 \section{Data}\label{app:data}

@@ -52,6 +52,14 @@ def load(*parts):
     return json.load(open(os.path.join(OUT_ROOT, *parts)))
 
 
+def bnb_levels(sub=""):
+    """Raster-stage level log of a run: its saved summary if present, else the full branch-and-bound output."""
+    for name in ("bnb_levels_ellipsoid.json", "bnb_ellipsoid_final.json", "bnb_ellipsoid.json"):
+        if os.path.exists(os.path.join(OUT_ROOT, sub, name)):
+            return load(sub, name)["levels"]
+    raise FileNotFoundError(f"no branch-and-bound output in {os.path.join(OUT_ROOT, sub)}")
+
+
 def best(tag):
     return load(*(([tag] if tag != "osm-water" else []) + ["best_ellipsoid.json"]))["best"]
 
@@ -362,14 +370,14 @@ def fig_raster():
 
 
 def fig_funnel():
-    runs = [("Sea", SEA_C, "-", load("bnb_ellipsoid_final.json")["levels"],
+    runs = [("Sea", SEA_C, "-", bnb_levels(),
              load("bnb_exact_ellipsoid.json")["log"], load("certified.json")["ellipsoid"]["certified_km"]),
             ("Land, Suez crossable", LAND_C, "-",
-             load("osm-land-suezfilled", "bnb_levels_ellipsoid.json")["levels"],
+             bnb_levels("osm-land-suezfilled"),
              load("osm-land-suezfilled", "bnb_exact_ellipsoid.json")["log"],
              best("osm-land-suezfilled")["length_km"]),
             ("Land, as mapped", LAND_C, (0, (4, 2)),
-             load("osm-land-eurasia", "bnb_levels_ellipsoid.json")["levels"],
+             bnb_levels("osm-land-eurasia"),
              load("osm-land-eurasia", "bnb_exact_ellipsoid.json")["log"],
              best("osm-land-eurasia")["length_km"])]
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(7.2, 2.5))

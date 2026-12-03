@@ -9,9 +9,12 @@
 #                       default "refine" runs refine.py, certify.py and pinch.py (the sea runs)
 #   SL_WORKERS=N        worker processes (default 6)
 #   SL_WRAP="..."       prefix for every step, e.g. "nice -n 10"
-# Outputs go to out/<dataset>-<medium>[-suezfilled][-lakesN][-region]/ (out/ itself for osm water).
+#   SL_OUT=dir          where results go (default results/; the published results in out/ are never touched)
+# Outputs go to $SL_OUT/<dataset>-<medium>[-suezfilled][-lakesN][-region]/ ($SL_OUT itself for osm water).
+# A step is skipped when its output already exists in that folder, so an interrupted run resumes.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+export SL_OUT=${SL_OUT:-$PWD/results}
 export SL_DATASET=$1 SL_MEDIUM=$2 SL_FILL_SUEZ=${4:-0} SL_LAKES=${5:-0}
 MODEL=$3
 PY="${SL_PYTHON:-.venv/bin/python} -I"

@@ -1,0 +1,110 @@
+% Land results. Values marked [..] are filled from out/osm-land* when those runs land.
+
+\paragraph{Definitions.} A land line may not cross the sea, as drawn by the OpenStreetMap coastline. We
+consider three versions and solve the first two:
+\begin{description}
+  \item[As mapped.] The coastline exactly as mapped. The Suez Canal is sea, so Africa and Asia are
+    separate land masses; the Panama Canal, lakes and rivers are land.
+  \item[Suez crossable.] As above, but a strip \ang{0.18} either side of the Suez Canal between
+    \ang{30.0}N and \ang{31.15}N counts as land. The canal is crossed by road bridges and tunnels, and a
+    driver could cross it.
+  \item[Suez crossable, no big lakes.] As above, and the line must also avoid every GSHHG lake of at least
+    \SI{100}{km^2} (1,450 lakes).
+\end{description}
+
+\paragraph{Earlier lines on the same data.} The 2018 land line, rebuilt as the great circle through its
+published end points (\ang{24;33;}N \ang{118;38;}E near Jinjiang, China, and \ang{37;2;}N \ang{8;55;}W near
+Sagres, Portugal), stays on land for \SI{11244.0}{km} on the OpenStreetMap coastline, close to its published
+\SI{11241}{km}. Wikipedia's article on extremes on Earth lists a longer great circle, \SI{13588}{km} from the
+coast near Greenville, Liberia (\ang{5.0477}N \ang{9.1231}W) to a peninsula north-east of Wenzhou, China,
+citing only a map made with an online great-circle mapper and noting that it passes over the Suez Canal.
+On our data it holds \SI{13573.8}{km} of land if the canal may be crossed, and \SI{8400.3}{km} if it may
+not: its clear stretch then ends at the canal, between Lake Timsah and the Great Bitter Lake
+(Figure~\ref{fig:land}b). The 2018
+paper does not discuss this line, and we did not reproduce its relief-based classification, so we cannot
+say why its search missed it.
+
+\paragraph{The record, Suez crossable.} The land search runs like the sea search, with the forbidden
+medium swapped. Land lines are much less constrained: after the raster stage 152,894 cells of $30''$ remain
+below the bar, against 5,500 for the sea, because narrow seas such as the Bosporus vanish from the dilated
+mask. A first exact pass with the Wikipedia-seeded bar (\SI{13581.4}{km}) needed 37 minutes for one level, so
+we first raised the bar by evaluating the 12,000 most promising lines of the raster stage exactly. That found
+a longer line, and with it as the bar the exact stage ran as in Table~\ref{tab:landfunnel}.
+
+\begin{table}[t]
+\centering
+\caption{Branch and bound for the land, Suez crossable, WGS84. The bar for the exact stage was
+\SI{13630.37}{km}. We stopped after the $1.88''$ level ($d=\SI{96}{m}$); a dense exact evaluation of the
+1,500 highest-bounded survivors found nothing above \SI{13604.1}{km}.}
+\label{tab:landfunnel}
+\begin{tabular}{lrrr}
+\toprule
+Level & Cells & Survivors & Largest upper bound (km) \\
+\midrule
+$16'$, raster & 456,300 & 5,068 & 17,355.9 \\
+$8'$, raster & 20,272 & 5,170 & 16,965.4 \\
+$4'$, raster & 20,680 & 11,499 & 16,707.6 \\
+$2'$, raster & 45,996 & 26,938 & 15,162.4 \\
+$1'$, raster & 107,752 & 51,331 & 13,682.7 \\
+$30''$, raster & 205,324 & 152,894 & 13,675.8 \\
+$15''$, exact ($d=\SI{765}{m}$) & 175,184 & 3,141 & 13,646.5 \\
+$7.5''$, exact ($d=\SI{383}{m}$) & 12,564 & 4,479 & 13,643.9 \\
+$3.75''$, exact ($d=\SI{191}{m}$) & 17,916 & 9,922 & 13,637.4 \\
+$1.88''$, exact ($d=\SI{96}{m}$) & 39,688 & 14,173 & 13,637.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The best certified land geodesic is \textbf{\SI{13630.37}{km}} long ($\alpha = 53.44832^\circ$,
+$\lambda_0 = -20.20942^\circ$). It leaves the Atlantic coast of Liberia at \ang{6.64886}N \ang{11.22359}W,
+crosses West Africa, the Sahara, Egypt, the Suez Canal, Sinai, the Levant, Iran, Afghanistan, the Tibetan
+Plateau and southern China, and reaches the East China Sea on the coast of Fujian at \ang{25.47200}N \ang{119.60703}E. No geodesic stays on
+land for more than \SI{13637.0}{km}. It is \SI{59}{km} longer than the Wikipedia line evaluated as a geodesic
+(\SI{13571.3}{km}) and \SI{2389}{km} longer than the 2018 line (Figure~\ref{fig:land}).
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{fig_land.pdf}
+\caption{(a) The two land records: Liberia to Fujian with the Suez Canal crossable (solid) and Portugal to
+Fujian with the coastline as mapped (dashed). (b) The Suez crossing. The canal, Lake Timsah and the Bitter
+Lakes are sea in OpenStreetMap; the hatched strip is what the Suez-crossable version counts as land. The
+Wikipedia line (a great circle, measured as in the text) crosses south of the record; with the canal as sea
+its land stretch ends at the canal (circle).}
+\label{fig:land}
+\end{figure} It passes \SI{4.4}{km} from the
+Mediterranean coast of Sinai and \SI{17.7}{m} from the sea \SI{28}{km} before its Fujian landfall.
+
+\paragraph{As mapped.} With the Suez Canal as sea, Africa and Eurasia are separate
+landmasses and a land line lies on one of them. The canal is about \SI{300}{m} wide, far below the raster
+resolution, so a direct search carries hundreds of thousands of Africa--Asia lines through every raster
+level. We therefore cut Africa away and search all remaining land, which includes Eurasia with Arabia and
+the Americas. Over the canal, the Gulf of Suez and the northern Red Sea the cut follows the mapped shores
+exactly (land is African if it connects to the African side); elsewhere it runs through open water,
+except that it leaves a strip of the Nile Delta coast and removes Pantelleria and one Red Sea island, all
+small and isolated by water, so none can hold a long line. Africa itself cannot compete: mainland Africa lies inside the box of about
+\ang{-17.55}--\ang{51.42} longitude and \ang{-34.84}--\ang{37.57} latitude, and no two points of that box
+are more than \SI{10733}{km} apart (largest geodesic distance between points of its boundary sampled every
+\ang{0.05}, plus \SI{12}{km} for the sampling). A geodesic arc inside the box is minimising, because every
+pair of its points is less than \SI{15763}{km} apart along coordinate paths while the ellipsoid's
+injectivity radius exceeds \SI{19900}{km}; so its length is the distance between its ends and stays below
+\SI{10733}{km}. Africa's islands are far smaller. The best
+certified geodesic is \textbf{\LANDEURASIA} ($\alpha = 35.87161^\circ$, $\lambda_0 =
+-41.82734^\circ$), from \ang{37.02252}N \ang{8.99703}W at Cape St.\ Vincent near Sagres to
+\ang{24.55762}N \ang{118.65228}E near Jinjiang: a re-optimised geodesic in the 2018 paper's Portugal--China corridor, \SI{26}{km}
+longer than its published length (the 2018 line itself, as the geodesic with its own azimuth and node,
+holds \SI{11225.0}{km}). No geodesic outside Africa stays on land for more than \LANDEURASIAUB{} (exact stage to $1.88''$;
+the raster stage left 18,041 cells, the exact stage 507). Its tightest pass is \SI{4.5}{km} from the sea
+near its Fujian end.
+
+\paragraph{Avoiding big lakes: open.} Requiring the line to also avoid every GSHHG lake of at least
+\SI{100}{km^2} defeats our bounds in practice. Many lakes are narrower than the raster cells, so the raster
+stage keeps nearly two million cells at $1'$ with bounds near \SI{13680}{km}, and exact evaluation of the
+best-bounded cells finds that almost all of them cross a lake. Part of the reason is the lake data:
+GSHHG level 2 also stores stretches of river. One \SI{848}{km^2} polygon, about \SI{1.5}{km} wide, follows
+the Tigris through Baghdad and Kut, and Poyang Lake's polygon continues along the Yangtze past Jiujiang and
+Anqing. Our Suez-crossable record crosses the Tigris polygon, Lake Tharthar and the Dead Sea; under this
+definition its longest clear arc is \SI{5902}{km}. Our best line found is \SI{8580}{km}, from southern
+Myanmar to Chukotka, which we do not believe is optimal. We leave this version open; it is better posed on
+a modern lake database that separates lakes, reservoirs and rivers.
+
+

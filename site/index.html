@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Longest Straight Sail</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a chart-table page. Globe and headline side by side, then pinch-point
+   insets like harbour-chart cut-outs, then the evidence. Course lines in chart magenta. */
+:root{
+  --landline:#2f7d4f;
+  --paper:#eef3f6; --sheet:#ffffff; --ink:#0f2433; --muted:#4f6575; --rule:#c9d6df;
+  --sea:#d7e6ef; --land:#c9c0a8; --land-edge:#9d9378;
+  --course:#b0137a; --course-soft:rgba(176,19,122,.14); --sphere:#3f7fa6;
+  --good:#1f7a4d; --warn:#a35b00;
+  --f-display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-data:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0b1822; --sheet:#102230; --ink:#e3edf3; --muted:#93a9b8; --rule:#22394a;
+  --sea:#0f2c40; --land:#5b5646; --land-edge:#837b63;
+  --course:#ff4fb8; --course-soft:rgba(255,79,184,.16); --sphere:#7cc0e8; --landline:#6fd39a;
+  --good:#5fd39a; --warn:#f2a64a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0b1822; --sheet:#102230; --ink:#e3edf3; --muted:#93a9b8; --rule:#22394a;
+  --sea:#0f2c40; --land:#5b5646; --land-edge:#837b63;
+  --course:#ff4fb8; --course-soft:rgba(255,79,184,.16); --sphere:#7cc0e8; --landline:#6fd39a;
+  --good:#5fd39a; --warn:#f2a64a; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.55}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 64px;display:grid;gap:56px}
+h1,h2,h3{font-family:var(--f-display);font-weight:600;letter-spacing:.01em;text-wrap:balance;margin:0;line-height:1.05}
+h2{font-size:2rem}
+h3{font-size:1.25rem}
+p{margin:0;max-width:65ch}
+.eyebrow{font-family:var(--f-data);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.num{font-family:var(--f-data);font-variant-numeric:tabular-nums}
+a{color:var(--course)}
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px;align-items:center}
+.hero-text{display:grid;gap:18px;min-width:0}
+.hero h1{font-size:clamp(2.6rem,6vw,4.6rem)}
+.hero h1 .km{color:var(--course)}
+.lede{font-size:1.08rem;color:var(--ink)}
+.globe-box{position:relative;min-width:0}
+canvas#globe{width:100%;max-width:100%;aspect-ratio:1/1;display:block;cursor:grab;touch-action:none}
+canvas#globe:active{cursor:grabbing}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--sheet)}
+.seg button,.btn{font:500 .85rem var(--f-body);color:var(--ink);background:transparent;border:0;padding:8px 12px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.btn{border:1px solid var(--course);color:var(--course);border-radius:6px;background:var(--sheet)}
+button:focus-visible{outline:2px solid var(--course);outline-offset:2px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.82rem;color:var(--muted)}
+.legend i{display:inline-block;width:22px;height:0;border-top:3px solid var(--course);vertical-align:middle;margin-right:6px}
+.legend i.sph{border-top:2px dashed var(--sphere)}
+.readout{font-family:var(--f-data);font-size:.8rem;color:var(--muted);min-height:1.3em}
+/* stat strip */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:2px solid var(--ink);border-bottom:1px solid var(--rule)}
+.stat{padding:14px 16px 16px 0;display:grid;gap:4px;min-width:0}
+.stat+.stat{padding-left:16px;border-left:1px solid var(--rule)}
+.stat b{font-family:var(--f-display);font-size:1.7rem;font-weight:600;line-height:1}
+.stat span{font-size:.85rem;color:var(--muted)}
+/* insets */
+.section{display:grid;gap:20px}
+.insets{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+figure{margin:0;background:var(--sheet);border:1px solid var(--rule);border-radius:4px;display:grid;min-width:0}
+figure svg{width:100%;height:auto;display:block;background:var(--sea);border-bottom:1px solid var(--rule)}
+figcaption{padding:10px 12px 12px;display:grid;gap:2px}
+figcaption strong{font-family:var(--f-display);font-size:1.1rem;font-weight:600}
+figcaption .num{font-size:.78rem;color:var(--muted)}
+.clear{font-family:var(--f-data);font-size:.85rem}
+/* tables */
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:860px;font-size:.9rem}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font:500 .72rem var(--f-data);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+td.num,th.num{text-align:right}
+/* funnel */
+.funnel{display:grid;gap:6px}
+.frow{display:grid;grid-template-columns:7.5rem minmax(0,1fr) 7rem;gap:12px;align-items:center;font-size:.85rem}
+.bar{height:14px;background:var(--course-soft);border-left:3px solid var(--course)}
+.frow .lbl{font-family:var(--f-data);color:var(--muted)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px}
+.two>div{display:grid;gap:12px;min-width:0;align-content:start}
+pre{margin:0;background:var(--sheet);border:1px solid var(--rule);border-radius:4px;padding:14px;overflow-x:auto;font:400 .8rem/1.6 var(--f-data)}
+.note{font-size:.88rem;color:var(--muted)}
+@media (max-width:820px){
+  .hero,.two{grid-template-columns:minmax(0,1fr)}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stat:nth-child(3){border-left:0;padding-left:0}
+  .frow{grid-template-columns:5.5rem minmax(0,1fr) 5.5rem}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-text">
+      <div class="eyebrow">Longest straight line at sea · recomputed 2 Dec 2026</div>
+      <h1><span class="km num" id="h-km">32,080 km</span> of open water in one straight line</h1>
+      <p class="lede" id="h-lede">From the Sonmiani coast in Balochistan, Pakistan, past the Horn of Africa, between Madagascar and Africa, through the Drake Passage and across the whole Pacific to Kamchatka. This version follows a true geodesic on the WGS84 ellipsoid, the straightest path the real Earth's shape allows, checked against today's OpenStreetMap coastline. On this coastline, and given a numerically checked error bound, the search rules out any straight line anywhere on Earth more than 127 m longer.</p>
+      <div class="controls">
+        <div class="seg" role="group" aria-label="Which line to show">
+          <button id="b-geo" aria-pressed="true">True geodesic</button>
+          <button id="b-sph" aria-pressed="false">2018 sphere line</button>
+          <button id="b-both" aria-pressed="false">Both</button>
+          <button id="b-land" aria-pressed="false">Over land</button>
+        </div>
+        <button class="btn" id="b-sail">Sail it</button>
+      </div>
+      <div class="legend"><span><i></i>WGS84 geodesic (this search)</span><span><i class="sph"></i>Great circle on a sphere (Chabukswar &amp; Mukherjee 2018)</span></div>
+      <div class="readout" id="readout">Drag the globe to turn it.</div>
+    </div>
+    <div class="globe-box"><canvas id="globe" width="900" height="900" aria-label="Globe showing the line"></canvas></div>
+  </header>
+
+  <section class="stats" id="stats"></section>
+
+  <section class="section">
+    <div class="eyebrow">Where the line is tightest</div>
+    <h2>Pinch points</h2>
+    <p>The longest line is pinned by what it barely misses. It skims the Pakistan coast by 1.4 m just before its final landfall, and passes 56 m from an island in the Aleutians. Each panel is 100 km tall, drawn from the full-detail coastline, with the line in magenta.</p>
+    <div class="insets" id="insets"></div>
+  </section>
+
+  <section class="section">
+    <div class="eyebrow">The other half of the 2018 paper</div>
+    <h2>Over land</h2>
+    <p>The same search with land and sea swapped. The answer depends on one canal: OpenStreetMap maps the Suez Canal as sea, which splits Africa from Asia, but bridges and tunnels cross it. Switch the globe to “Over land” to see both lines.</p>
+    <div class="stats" id="landstats"></div>
+    <p class="note">The 2018 paper found 11,241 km from China to Portugal; as a true geodesic that route is the as-mapped answer. Wikipedia lists a 13,588 km Liberia–Wenzhou line that crosses the canal; on this coastline it holds 13,571 km as a geodesic, 59 km short of the line above. A third version that also avoids big lakes is still open.</p>
+  </section>
+
+  <section class="section">
+    <div class="eyebrow">Same question, two Earths</div>
+    <h2>Sphere versus the real shape</h2>
+    <p>The 2018 paper treated Earth as a perfect sphere. On the real, slightly flattened Earth a great circle bends a little sideways, so the straightest path is a geodesic instead. Both searches below use the same coastline, so the difference comes from the Earth model alone.</p>
+    <div class="tbl"><table id="cmp"></table></div>
+    <p class="note">A sphere line’s own length is measured on a 6,371 km sphere. Drawn on the real Earth and measured there, the best sphere line is 32,079.5 km and bends up to 30 km off a true straight course. The geodesic is straight and, at 32,079.9 km, slightly longer on the same ground.</p>
+  </section>
+
+  <section class="two">
+    <div>
+      <div class="eyebrow">How it was searched</div>
+      <h2>Every straight line on Earth, then fewer</h2>
+      <p>A straight line is fixed by two numbers: where it crosses the equator heading north, and its heading there. The search splits that space into cells, bounds the best line possible inside each cell, and throws away every cell that cannot beat the best line already verified. Survivors split into four and go again.</p>
+      <p>Below raster resolution, the survivors are checked line by line against 877,257 OpenStreetMap land polygons, with exact coast hit points.</p>
+    </div>
+    <div class="funnel" id="funnel"></div>
+  </section>
+
+  <section class="two">
+    <div>
+      <div class="eyebrow">Caveats</div>
+      <h3>What “never touching land” means here</h3>
+      <p class="note" id="caveat">Land is the OpenStreetMap coastline of 2 Dec 2026, including tiny rocks, with Antarctic ice shelves counted as land. The record line touches the coast only at its two ends, but it is pinned by near misses: 1.4 m off the Pakistan coast 7.7 km before landfall, and 56 m from an island east of Adak in the Aleutians. A mapping error of a few metres there changes the record. Holding 100 m clear of all mapped land costs about 16 km (best found 32,063.5 km). Holding 1 km clear costs about 20 km (32,060.0 km). The search’s error bound is exact on the sphere and checked numerically on the ellipsoid, with at least 1.45× headroom at the worst cell corners.</p>
+    </div>
+    <div>
+      <div class="eyebrow">Reproduce</div>
+      <p class="note">Map data © OpenStreetMap contributors, available under the Open Database License.</p>
+      <pre id="repro">uv venv --python 3.12 .venv
+uv pip install numpy numba shapely pyproj rasterio pyogrio geographiclib
+python -I src/build_rasters.py      # 30" land and coast rasters
+python -I src/scan_paper.py         # re-test the 2018 line
+python -I src/bnb.py ellipsoid --lb 32062.08
+python -I src/bnb_exact.py ellipsoid --lb 32079.88
+python -I src/refine.py ellipsoid   # exact check + polish
+python -I src/certify.py            # 1 m chord tolerance
+python -I src/pinch.py              # closest approaches, 5 m steps
+python -I src/margin.py ellipsoid --margin 1
+python -I src/on_earth.py           # sphere lines on the real Earth</pre>
+    </div>
+  </section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+(function(){
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const fmt = (x, d=0) => Number(x).toLocaleString('en-US',{minimumFractionDigits:d, maximumFractionDigits:d});
+  const ll = (lat, lon) => `${Math.abs(lat).toFixed(3)}°${lat>=0?'N':'S'} ${Math.abs(lon).toFixed(3)}°${lon>=0?'E':'W'}`;
+  const canvas = document.getElementById('globe');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width;
+  const proj = d3.geoOrthographic().scale(W/2 - 8).translate([W/2, W/2]).clipAngle(90).precision(0.3);
+  const path = d3.geoPath(proj, ctx);
+  const grat = d3.geoGraticule10();
+  let land = null, lines = null, show = 'geo', marker = null;
+  proj.rotate([-75, 20]);
+
+  function draw(){
+    ctx.clearRect(0,0,W,W);
+    ctx.beginPath(); path({type:'Sphere'}); ctx.fillStyle = css('--sea'); ctx.fill();
+    ctx.beginPath(); path(grat); ctx.strokeStyle = css('--rule'); ctx.lineWidth = 1; ctx.stroke();
+    if (land){ ctx.beginPath(); path(land); ctx.fillStyle = css('--land'); ctx.fill(); ctx.strokeStyle = css('--land-edge'); ctx.lineWidth = .6; ctx.stroke(); }
+    if (lines){
+      if (show !== 'geo'){ ctx.beginPath(); path(lines.paperGeo); ctx.setLineDash([10,7]); ctx.strokeStyle = css('--sphere'); ctx.lineWidth = 3; ctx.stroke(); ctx.setLineDash([]); }
+      if (show === 'land'){
+        (lines.land || []).forEach((ln, i) => { ctx.beginPath(); path({type:'LineString', coordinates: ln.coords}); ctx.setLineDash(i ? [10,7] : []); ctx.strokeStyle = css('--landline'); ctx.lineWidth = 4; ctx.stroke(); ctx.setLineDash([]); });
+        ctx.beginPath(); path({type:'Sphere'}); ctx.strokeStyle = css('--ink'); ctx.lineWidth = 1.5; ctx.stroke();
+        return;
+      }
+      if (show !== 'sph'){ ctx.beginPath(); path(lines.geoGeo); ctx.strokeStyle = css('--course'); ctx.lineWidth = 4; ctx.stroke(); }
+      const L = show === 'sph' ? lines.paper : lines.ellipsoid;
+      for (const [p, lab] of [[L.start,'start'],[L.end,'end']]){
+        const xy = proj([p[1], p[0]]); const vis = d3.geoDistance([p[1],p[0]], proj.invert([W/2,W/2])) < Math.PI/2;
+        if (xy && vis){ ctx.beginPath(); ctx.arc(xy[0], xy[1], 7, 0, 2*Math.PI); ctx.fillStyle = css('--sheet'); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = show==='sph'?css('--sphere'):css('--course'); ctx.stroke(); }
+      }
+      if (marker){ const xy = proj(marker); if (xy){ ctx.beginPath(); ctx.arc(xy[0], xy[1], 9, 0, 2*Math.PI); ctx.fillStyle = css('--course'); ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = css('--sheet'); ctx.stroke(); } }
+    }
+    ctx.beginPath(); path({type:'Sphere'}); ctx.strokeStyle = css('--ink'); ctx.lineWidth = 1.5; ctx.stroke();
+  }
+
+  // drag to rotate
+  let drag = null;
+  canvas.addEventListener('pointerdown', e => { drag = {x:e.clientX, y:e.clientY, r:proj.rotate()}; canvas.setPointerCapture(e.pointerId); stopSail(); });
+  canvas.addEventListener('pointermove', e => { if(!drag) return; const k = 120/ canvas.clientWidth; proj.rotate([drag.r[0] + (e.clientX-drag.x)*k*1.5, Math.max(-90, Math.min(90, drag.r[1] - (e.clientY-drag.y)*k*1.5))]); draw(); });
+  canvas.addEventListener('pointerup', () => drag = null);
+
+  function setShow(v){ show = v; for (const [id,val] of [['b-geo','geo'],['b-sph','sph'],['b-both','both'],['b-land','land']]) document.getElementById(id).setAttribute('aria-pressed', String(v===val)); if (v === 'land') proj.rotate([-55, -25]); draw(); }
+  document.getElementById('b-geo').onclick = () => setShow('geo');
+  document.getElementById('b-sph').onclick = () => setShow('sph');
+  document.getElementById('b-both').onclick = () => setShow('both');
+  document.getElementById('b-land').onclick = () => setShow('land');
+
+  let raf = null;
+  function stopSail(){ if (raf) cancelAnimationFrame(raf); raf = null; marker = null; document.getElementById('b-sail').textContent = 'Sail it'; draw(); }
+  document.getElementById('b-sail').onclick = () => {
+    if (raf){ stopSail(); return; }
+    const L = show === 'sph' ? lines.paper : show === 'land' ? lines.land[0] : lines.ellipsoid;
+    const c = L.coords, n = c.length, total = L.length_km;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const dur = reduce ? 1 : 26000; const t0 = performance.now();
+    document.getElementById('b-sail').textContent = 'Stop';
+    const step = now => {
+      const f = Math.min(1, (now - t0)/dur); const i = Math.min(n-1, Math.floor(f*(n-1)));
+      marker = c[i]; proj.rotate([-c[i][0], -c[i][1] * 0.85]);
+      document.getElementById('readout').textContent = `${fmt(f*total)} km sailed · ${ll(c[i][1], c[i][0])}`;
+      draw(); raf = f < 1 ? requestAnimationFrame(step) : null;
+      if (!raf) document.getElementById('b-sail').textContent = 'Sail it';
+    };
+    raf = requestAnimationFrame(step);
+  };
+
+  function insetSVG(ins, color){
+    const W2 = 300, H2 = 300, k = Math.cos(ins.lat*Math.PI/180);
+    const sx = W2/(2*ins.half_lon*k), sy = H2/(2*ins.half_lat);
+    const X = lon => ((lon - ins.lon + 540) % 360 - 180) * k * sx + W2/2, Y = lat => H2/2 - (lat - ins.lat)*sy;
+    const ring = r => 'M' + r.map(p => X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('L') + 'Z';
+    const landP = ins.land.map(poly => poly.map(ring).join('')).join('');
+    const tr = ins.track.length ? 'M' + ins.track.map(p => X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('L') : '';
+    const km10 = 10 / 111.32 * sx; // px for 10 km east-west
+    return `<svg viewBox="0 0 ${W2} ${H2}" role="img" aria-label="Coastline near ${ll(ins.lat, ins.lon)}">
+      <path d="${landP}" fill="var(--land)" stroke="var(--land-edge)" stroke-width=".6" fill-rule="evenodd"/>
+      <path d="${tr}" fill="none" stroke="${color}" stroke-width="3"/>
+      <g font-family="var(--f-data)" font-size="11" fill="var(--ink)"><line x1="12" x2="${12+km10}" y1="${H2-14}" y2="${H2-14}" stroke="var(--ink)" stroke-width="2"/><text x="12" y="${H2-20}">10 km</text></g>
+    </svg>`;
+  }
+
+  Promise.all([fetch('land.json').then(r=>r.json()), fetch('lines.json').then(r=>r.json())]).then(([lj, data]) => {
+    land = {type:'MultiPolygon', coordinates: lj};
+    lines = data;
+    lines.paperGeo = {type:'LineString', coordinates: data.paper.coords};
+    lines.geoGeo = {type:'LineString', coordinates: data.ellipsoid.coords};
+    const E = data.ellipsoid, S = data.sphere, P = data.paper;
+    document.getElementById('h-km').textContent = fmt(E.length_km) + ' km';
+    document.getElementById('stats').innerHTML = [
+      [fmt(E.length_km,1)+' km', 'Open water along a WGS84 geodesic'],
+      [ll(E.start[0],E.start[1]), 'Leaves the coast'],
+      [ll(E.end[0],E.end[1]), 'Next land'],
+      ['≤ '+fmt(E.upper_bound_km,2)+' km', 'Ceiling for any straight line on Earth'],
+    ].map(([b,s]) => `<div class="stat"><b class="num">${b}</b><span>${s}</span></div>`).join('');
+    const kindName = {start:'Leaves the coast here', end:'Reaches land here', pinch:'Pinch point'};
+    document.getElementById('insets').innerHTML = E.insets.map(ins => {
+      const clr = ins.clearance_km < 1 ? fmt(ins.clearance_km*1000,0)+' m' : fmt(ins.clearance_km,1)+' km';
+      const skim = ins.skim_m != null ? ` It passes ${fmt(ins.skim_m,1)} m off this coast ${fmt(ins.skim_before_landfall_km,1)} km before landfall.` : '';
+      const cl = ins.kind==='pinch' ? `<span class="clear">misses land by ${clr} · ${fmt(ins.from_start_km,0)} km out</span>` : `<span class="clear">${kindName[ins.kind]}.${skim}</span>`;
+      return `<figure>${insetSVG(ins, css('--course'))}<figcaption><strong>${ins.name}</strong><span class="num">${ll(ins.lat, ins.lon)}</span>${cl}</figcaption></figure>`;
+    }).join('');
+    const rows = [
+      ['2018 paper, as published', 'Sphere, ETOPO1 1′ relief', '32,090', '–', '–', '25.283°N 66.667°E', '58.617°N 162.233°E'],
+      ['2018 line, reconstructed, today’s coastline', 'Sphere', fmt(P.length_km,1), fmt(P.on_wgs84_km,1), fmt(P.max_drift_km,0)+' km', ll(P.start[0],P.start[1]), ll(P.end[0],P.end[1])],
+      ['Best on a sphere', 'Sphere', fmt(S.length_km,1), fmt(S.on_wgs84_km,1), fmt(S.max_drift_km,0)+' km', ll(S.start[0],S.start[1]), ll(S.end[0],S.end[1])],
+      ['Best true geodesic', 'WGS84 ellipsoid', fmt(E.length_km,1), fmt(E.length_km,1), '0 km', ll(E.start[0],E.start[1]), ll(E.end[0],E.end[1])],
+    ];
+    for (const m of (data.margins || [])) rows.push([`Best geodesic found keeping ≥ ${m.margin_km < 1 ? fmt(m.margin_km*1000,0)+' m' : fmt(m.margin_km,0)+' km'} from land`, 'WGS84 ellipsoid', fmt(m.length_km,1), fmt(m.length_km,1), '0 km', ll(m.start[0],m.start[1]), ll(m.end[0],m.end[1])]);
+    document.getElementById('cmp').innerHTML = '<thead><tr><th>Line</th><th>Earth model</th><th class="num">Length in its model, km</th><th class="num">Measured on the real Earth, km</th><th class="num">Bends sideways by up to</th><th>Start</th><th>End</th></tr></thead><tbody>' +
+      rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td class="num">${r[2]}</td><td class="num">${r[3]}</td><td class="num">${r[4]}</td><td class="num">${r[5]}</td><td class="num">${r[6]}</td></tr>`).join('') + '</tbody>';
+    document.getElementById('landstats').innerHTML = (data.land || []).map(ln =>
+      `<div class="stat"><b class="num">${fmt(ln.length_km,1)} km</b><span>${ln.label}: ${ll(ln.start[0],ln.start[1])} to ${ll(ln.end[0],ln.end[1])}; nothing over ${fmt(ln.upper_bound_km,1)} km</span></div>`).join('');
+    const lv = data.funnel || [];
+    const mx = Math.log10(Math.max(...lv.map(r => r.cells)));
+    document.getElementById('funnel').innerHTML = lv.map(r => `<div class="frow"><span class="lbl">${r.label}</span><div class="bar" style="width:${Math.max(2, 100*Math.log10(Math.max(r.survivors,1))/mx)}%"></div><span class="num">${fmt(r.survivors)}</span></div>`).join('') +
+      '<p class="note">Cells left after each step (log scale). Left column: cell size in arc-minutes or arc-seconds.</p>';
+    draw();
+  });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', draw);
+  new MutationObserver(draw).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
+  draw();
+})();
+</script>

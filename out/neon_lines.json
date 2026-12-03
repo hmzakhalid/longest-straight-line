@@ -1,0 +1,7 @@
+[
+ {"name": "Neon natural lakes>=100 (HydroLAKES)", "start": [5.041939, -9.114698], "end": [27.819216, 120.867771], "claimed_km": 13543.75},
+ {"name": "Neon all lakes+reservoirs>=100", "start": [7.659443, -5.642436], "end": [27.824205, 120.871806], "claimed_km": 13062.87},
+ {"name": "Neon all lakes>=10 robust", "start": [6.209893, -10.597966], "end": [30.291413, 108.033109], "claimed_km": 12345.25},
+ {"name": "Our Suez-crossable record", "start": [6.648861069332593, -11.223588295428584], "end": [25.472000217906615, 119.60702670723981], "claimed_km": 13630.37},
+ {"name": "Wikipedia/gcmap ends as geodesic", "start": [5.0476639, -9.1231278], "end": [28.2854667, 121.6381417], "claimed_km": null}
+]

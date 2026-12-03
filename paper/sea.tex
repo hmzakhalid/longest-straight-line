@@ -1,0 +1,134 @@
+% Sea results. GSHHG rows are filled from out/gshhg-water when that run lands.
+
+\begin{table}[t]
+\centering
+\caption{Branch and bound for the sea on the WGS84 ellipsoid (OpenStreetMap). Cells are
+$(\alpha,\lambda_0)$ squares of the stated size; a level's cells are four children of each survivor of
+the level above. The bar to beat was \SI{32079.88}{km}, the best line found during the search.}
+\label{tab:funnel}
+\begin{tabular}{lrrr}
+\toprule
+Level (cell size, bound) & Cells & Survivors & Largest upper bound (km) \\
+\midrule
+$16'$, raster        & 456,300 & 2,365 & 37,673.1 \\
+$8'$, raster         & 9,460   & 1,993 & 37,128.0 \\
+$4'$, raster         & 7,972   & 1,587 & 32,155.5 \\
+$2'$, raster         & 6,348   & 2,428 & 32,135.2 \\
+$1'$, raster         & 9,712   & 3,760 & 32,121.4 \\
+$30''$, raster       & 15,040  & 5,500 & 32,111.8 \\
+$15''$, exact ($d=\SI{765}{m}$)  & 22,000 & 107 & 32,083.00 \\
+$7.5''$, exact ($d=\SI{383}{m}$) & 428    & 72  & 32,081.50 \\
+$3.75''$, exact ($d=\SI{191}{m}$)& 288    & 70  & 32,080.85 \\
+$1.88''$, exact ($d=\SI{96}{m}$) & 280    & 67  & 32,080.39 \\
+$0.94''$, exact ($d=\SI{48}{m}$) & 268    & 95  & 32,080.18 \\
+$0.47''$, exact ($d=\SI{24}{m}$) & 380    & 179 & 32,080.06 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The record.} Every cell that survives the raster stage, in both Earth models, belongs to one
+family: lines leaving the coast of Balochistan, Pakistan, passing between Madagascar and Africa, south of
+Africa and South America through the Drake Passage, and across the Pacific to Kamchatka. No other route
+comes within the bar. Table~\ref{tab:funnel} shows the search on the ellipsoid. The raster bound stalls
+about \SI{30}{km} above the answer because islets smaller than about \SI{3}{km} near Cape Horn vanish from
+the dilated mask; the exact stage removes them and closes the gap to \SI{127}{m}.
+
+The best certified geodesic is \textbf{\SI{32079.933}{km}} long, with $\alpha = 30.01877^\circ$ and
+$\lambda_0 = 51.29929^\circ$. It leaves the coast at \ang{25.47000}N \ang{66.56611}E, near Sonmiani, and
+reaches land at \ang{58.33590}N \ang{162.11296}E on the east coast of Kamchatka. No geodesic is longer than
+\SI{32080.06}{km}. On the sphere the same search gives \SI{32098.955}{km} with a ceiling of
+\SI{32099.09}{km} (Table~\ref{tab:sea}). Figure~\ref{fig:globe} shows the line on the globe and
+Figure~\ref{fig:funnel} how the gap closes level by level.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{fig_globe.pdf}
+\caption{The sea record seen from above three points of its path: (a) leaving the coast of Balochistan,
+(b) passing between South America and Antarctica, (c) reaching the east coast of Kamchatka. Orthographic
+views; land from the $30''$ search raster.}
+\label{fig:globe}
+\end{figure}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{fig_funnel.pdf}
+\caption{How the searches close. (a) The ceiling (largest surviving upper bound) minus the best certified
+line, per level; (b) the cells still open. Raster levels run from $16'$ to $30''$, exact levels below. The
+final gaps are \SI{\FVgapsea}{m} for the sea, \SI{\FVgapmapped}{m} for the land as mapped and
+\SI{\FVgapland}{km} for the land with the Suez Canal crossable. Values as in Tables~\ref{tab:funnel}
+and~\ref{tab:landfunnel}.}
+\label{fig:funnel}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Sea lines on the OpenStreetMap coastline of 2 December 2026. ``On WGS84'' is the length of the
+same curve measured on the ellipsoid; ``bend'' is its largest sideways distance from the geodesic with the
+same start and heading.}
+\label{tab:sea}
+\small
+\begin{tabular}{lrrr}
+\toprule
+Line & In its model (km) & On WGS84 (km) & Bend \\
+\midrule
+2018 paper, as published (ETOPO1, sphere) & 32,090 & -- & -- \\
+2018 line, reconstructed from its end points & 32,083.0 & 32,063.5 & \SI{29.8}{km} \\
+Best great circle (this search) & 32,098.955 & 32,079.5 & \SI{29.9}{km} \\
+GMT.jl geodesic \citep{gmtjl} & 25,648.5\textsuperscript{a} & 25,648.5 & 0 \\
+\textbf{Best geodesic (this search)} & \textbf{32,079.933} & \textbf{32,079.933} & \textbf{0} \\
+Best geodesic found, $\ge\SI{100}{m}$ from land & 32,063.5 & 32,063.5 & 0 \\
+Best geodesic found, $\ge\SI{1}{km}$ from land & 32,060.0 & 32,060.0 & 0 \\
+\GSHHGSEAROWS
+\bottomrule
+\end{tabular}
+
+\smallskip
+\footnotesize\textsuperscript{a} Its stated length is \SI{32064.3}{km} on GSHHG. On both datasets it
+meets land at Anjouan (Comoros) and in the Aleutians; the longest clear arc is shown.
+\end{table}
+
+\paragraph{A second coastline.} On GSHHG (with OpenStreetMap south of \ang{60}S) the same search
+finds the same route: a \SI{32078.07}{km} geodesic, with a ceiling of \SI{32078.16}{km}, whose ends lie
+\SI{0.5}{km} and \SI{2.6}{km} from those of the OpenStreetMap record. Every raster survivor again belongs
+to the one family. The near misses move with the data: on GSHHG the line passes \SI{2.3}{m} from the same
+Aleutian island, \SI{624}{m} from Diego Ram\'irez and \SI{2.3}{km} from Southern Thule. Our OpenStreetMap
+record line stays clear on GSHHG for \SI{32071.1}{km}, losing its final skim of Balochistan. The GMT.jl
+geodesic, whose author used GSHHG and noted that it clips a Comoros islet, meets land on GSHHG at Anjouan and
+in the Aleutians, as it does on OpenStreetMap.
+
+\paragraph{Straighter, and longer on the same ground.} Drawn on the ellipsoid, the best great circle is a
+curve \SI{32079.5}{km} long that drifts up to \SI{29.9}{km} sideways from the geodesic sharing its start
+and heading. The best geodesic is straight and \SI{0.4}{km} longer on the same ground. The reconstructed
+2018 line, drawn on the ellipsoid, is \SI{32063.5}{km}; Figure~\ref{fig:drift} shows how far it strays.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{fig_drift.pdf}
+\caption{The reconstructed 2018 great circle drawn on the ellipsoid, against the WGS84 geodesic that leaves
+its Pakistan end with the same heading: the sideways distance between the two at equal distance along
+them. It peaks at \SI{\FVdrift}{km}, \SI{\FVdriftat}{km} from Pakistan in the equatorial Pacific; the
+along-track difference stays below \SI{\FVdriftalong}{m}. Vertical lines mark where the sea record passes
+South Africa, the Drake Passage and the Aleutians.}
+\label{fig:drift}
+\end{figure}
+
+\paragraph{Near misses.} The record is fixed by what it barely misses. Measured at \SI{5}{m} steps in a
+projection centred on each pass, the geodesic passes \SI{1.4}{m} off the Balochistan coast \SI{7.7}{km}
+before its landfall, \SI{56}{m} from an island east of Adak in the Andreanof Islands (Aleutians),
+\SI{1.17}{km} from a rock of the Diego Ram\'irez Islands south-west of Cape Horn, \SI{5.8}{km} from Southern
+Thule (South Sandwich Islands), \SI{8.8}{km} from the KwaZulu-Natal coast and \SI{9.1}{km} from Moh\'eli
+(Comoros). Requiring a clearance of \SI{25}{m} drops the same line to \SI{32071.5}{km}, because the
+Balochistan skim no longer counts; holding \SI{100}{m} or \SI{1}{km} from all land costs about \SI{16}{km}
+or \SI{20}{km} (best lines found by grid search and local polishing, not proven optimal).
+Figure~\ref{fig:pinch} shows three passes.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{fig_pinch.pdf}
+\caption{Three passes of the sea record on the full-detail OpenStreetMap coastline. Top: \SI{100}{km}
+windows centred on the closest approach (circle). Bottom: windows sized to the miss, with the shortest
+segment from the line to land: \SI{\FVskim}{m} off the Balochistan coast before landfall, \SI{\FValeut}{m}
+from an island east of Adak and \SI{\FVdiego}{km} from the Diego Ram\'irez Islands. Azimuthal equidistant
+projection centred on each pass; clearances are measured on one-metre samples of the line.}
+\label{fig:pinch}
+\end{figure}

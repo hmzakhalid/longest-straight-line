@@ -1,0 +1,334 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{siunitx}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,allcolors=blue!45!black]{hyperref}
+\usepackage[numbers]{natbib}
+\sisetup{group-separator={,},group-minimum-digits=4}
+% values filled when the second-round runs land
+\newcommand{\SEAOSM}{\SI{32079.93}{km}}
+\newcommand{\SEAGAP}{\SI{127}{m}}
+\input{figvals}
+\newcommand{\LANDEURASIA}{\SI{11266.93}{km}}
+\newcommand{\LANDEURASIAUB}{\SI{11267.50}{km}}
+\newcommand{\LANDABSTRACT}{Over land, if the Suez Canal may be crossed, the best certified geodesic runs \SI{13630.37}{km} from Liberia to Fujian, China, with every geodesic bounded by \SI{13637.0}{km}: 2,389 km longer than the 2018 land line. With the coastline as mapped, the best is a geodesic in the 2018 Portugal--China corridor, \LANDEURASIA{} (bound \LANDEURASIAUB).}
+\newcommand{\GSHHGSEAROWS}{\midrule GSHHG: our OpenStreetMap record line & 32,071.1 & 32,071.1 & 0 \\ \textbf{GSHHG: best geodesic (this search)} & \textbf{\GSHHGSEA} & \textbf{\GSHHGSEA} & \textbf{0} \\}
+\newcommand{\GSHHGSEA}{32,078.07}
+\newcommand{\RASTERCHECK}{Densifying 20,000 random coastline lines to about \SI{50}{m} spacing gave 2,457,150 points for OpenStreetMap and 5,230,177 for GSHHG; none fell outside a coast cell.}
+\newcommand{\CODEURL}{\url{https://github.com/hmzakhalid/longest-straight-line}}
+
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+
+\title{Longest Straight-Line Paths over Sea and Land on the WGS84 Ellipsoid}
+\author{Hamza Bin Khalid\thanks{Independent researcher. E-mail: \href{mailto:me@hmzakhalid.com}{\texttt{me@hmzakhalid.com}}}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+How far can one travel in a straight line on Earth without touching land, or without leaving it?
+Chabukswar and Mukherjee (2018) answered both questions on a spherical Earth with 1-arc-minute relief
+data, finding a \SI{32090}{km} sea path from Pakistan to Kamchatka and an \SI{11241}{km} land path from
+China to Portugal. On the real, flattened Earth their great circles are not straight: they bend up to
+\SI{30}{km} sideways. We repeat the search with true geodesics on the WGS84 ellipsoid and a metre-scale
+coastline (OpenStreetMap, 2 December 2026). A branch-and-bound search over every geodesic on Earth, with a
+raster stage and an exact sub-raster stage, finds a \SEAOSM{} sea line, certified clear of all mapped
+land, and bounds every geodesic to within \SEAGAP{} of it, given a displacement lemma whose key constant we
+check numerically. \LANDABSTRACT{}
+We describe the bounds that make the search exhaustive, check its assumptions, and show how the
+answers depend on the coastline data.
+\end{abstract}
+
+% ---------------------------------------------------------------------------
+\section{Introduction}
+
+In 2012 a Reddit user posted a map of a near-closed great circle running from the coast of Pakistan,
+south of Africa and South America, and across the Pacific to Kamchatka, claiming it as the longest
+straight line one can sail \citep{reddit2012}. Chabukswar and Mukherjee \citep{chabukswar2018} confirmed
+it with a branch-and-bound search over all great circles using the ETOPO1 relief model \citep{etopo1},
+and also found the longest straight line over land. Guinness World Records lists the sea line at
+\SI{32090}{km} \citep{guinness}. The paper names three limits of its own: it treats every point below
+mean sea level as water and every point above it as land, it works at 1 arc-minute (about
+\SI{1.85}{km}), and it assumes a spherical Earth.
+
+This note removes all three. Our contributions:
+\begin{enumerate}
+  \item An exhaustive search over all geodesics of the WGS84 ellipsoid, using its rotational symmetry
+        so that one template per azimuth covers every line (Section~\ref{sec:param}).
+  \item Upper bounds that stay valid below raster resolution. A displacement lemma based on the reduced
+        length (Section~\ref{sec:bound}) turns a dilated raster into a bound for a whole cell of lines,
+        and an exact ``deep land'' test continues the search to cells of a few metres.
+  \item Certification of the final lines against the true curve, not only its sampled chords.
+  \item New answers on a modern coastline for the sea (Section~\ref{sec:sea}) and for land under two
+        stated definitions, with a third left open (Section~\ref{sec:land}); a re-evaluation of earlier
+        lines on the same data; and a comparison between two coastline datasets.
+\end{enumerate}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_map.pdf}
+\caption{The longest straight lines found, on the OpenStreetMap coastline of 2 December 2026. Sea: the
+WGS84 geodesic record and the 2018 great circle. They look alike at this scale but are different lines: the
+2018 curve passes up to \SI{\FVmapsep}{km} from the record, and bends up to \SI{\FVdrift}{km} away from the
+geodesic that shares its own start and heading (Figure~\ref{fig:drift}). Land: the record if the Suez Canal may be crossed (Liberia to Fujian) and the record
+with the coastline as mapped (Portugal to Fujian).}
+\label{fig:map}
+\end{figure}
+
+% ---------------------------------------------------------------------------
+\section{Problem and data}\label{sec:problem}
+
+\begin{definition}
+A \emph{straight line} on a surface is a geodesic: a curve with zero geodesic curvature, which a traveller
+follows without turning left or right. On the sphere these are great circles; on the WGS84 ellipsoid they
+are computed with Karney's algorithm \citep{karney2013} as implemented in PROJ \citep{proj}.
+\end{definition}
+
+\begin{definition}
+For a forbidden set $F$ on the surface, the \emph{clear length} of a geodesic is the length of the longest
+arc of it that does not meet $F$. The \emph{sea problem} takes $F$ to be the land; the \emph{land problem}
+takes $F$ to be the sea, optionally joined by lakes above an area threshold.
+\end{definition}
+
+\paragraph{Earth models.} \emph{Sphere}: great circles traced in geodetic latitude and longitude, with
+lengths on a sphere of radius \SI{6371}{km}, as in \citep{chabukswar2018}. \emph{Ellipsoid}: geodesics of
+WGS84, with equatorial radius $a = \SI{6378.137}{km}$ and flattening $f = 1/298.257223563$, lengths in
+metres on the ellipsoid. Lengths in the two models are measured on different surfaces; we therefore also
+report the length of each sphere line drawn on, and measured along, the ellipsoid. Throughout,
+$\kappa = \SI{110.5}{km}$ is a length shorter than one degree of latitude anywhere on WGS84 and shorter than
+one degree of longitude divided by $\cos\varphi$; it converts degrees to kilometres conservatively.
+
+\paragraph{Coastline data.} The primary dataset is the OpenStreetMap coastline as processed into land
+polygons by osmdata.openstreetmap.de on 2 December 2026 (877,257 polygons, split on a grid; SHA-256 of the
+archives in Appendix~\ref{app:data}). In it, Antarctic ice shelves are land, the Caspian Sea is sea, inland
+lakes are land, and the Suez Canal is sea, which separates Africa from Asia. The secondary dataset is GSHHG
+2.3.7 at full resolution \citep{gshhg}: level 1 (ocean coastline) north of \ang{60}S. South of \ang{60}S we
+use the OpenStreetMap polygons for both datasets, because GSHHG's two Antarctic polygons (level 5) are
+self-intersecting and no standard repair keeps the continent's interior; every near miss of the sea record
+lies north of \ang{60}S. GSHHG level 2 (lakes) supplies the lakes for the land problem.
+
+% ---------------------------------------------------------------------------
+\section{Parameterising every geodesic}\label{sec:param}
+
+Every geodesic other than the equator crosses the equator northwards. Let $\alpha$ be its azimuth there
+(measured from north) and $\lambda_0$ the longitude of the crossing, and write
+$P(s;\alpha,\lambda_0) = (\varphi(s), \lambda(s))$ for its point at arc length $s$ from that node.
+Traversing a geodesic backwards maps $\alpha \mapsto -\alpha$, so unoriented geodesics are covered by
+$\alpha \in [0^\circ, 90^\circ]$, $\lambda_0 \in [-180^\circ, 180^\circ)$. On the sphere, with
+$\theta = s/R$,
+\begin{equation}\label{eq:sphere}
+  \varphi = \arcsin(\sin\theta\cos\alpha), \qquad
+  \lambda = \lambda_0 + \operatorname{atan2}(\sin\alpha\sin\theta,\ \cos\theta),
+\end{equation}
+with $(\varphi,\lambda)$ read as geodetic latitude and longitude, as in \citep{chabukswar2018}. On the
+ellipsoid, $P(s;\alpha,\lambda_0) = \mathrm{Direct}\bigl((0,\lambda_0),\alpha,s\bigr)$, the solution of the
+direct geodesic problem \citep{karney2013}. Both Earth models are surfaces of revolution, so
+\begin{equation}\label{eq:shift}
+  \varphi(s;\alpha,\lambda_0) = \varphi(s;\alpha,0), \qquad \lambda(s;\alpha,\lambda_0) = \lambda(s;\alpha,0) + \lambda_0 .
+\end{equation}
+We therefore compute one \emph{template} $P(s;\alpha,0)$ per azimuth, sampled by arc length over
+$s \in [0, 2C]$ with $C = 2\pi a$ on the ellipsoid and $2\pi R$ on the sphere: two circuits, because on the
+ellipsoid geodesics do not close, no circuit is longer than the equator, and any clear arc shorter than one
+circuit starts within the first. Every other line is a longitude shift. On a raster of cell size $D$ (in
+degrees) a point lies in row and column
+\begin{equation}\label{eq:rowcol}
+  r = \min\bigl(\bigl\lfloor (90^\circ - \varphi)/D \bigr\rfloor,\ 180^\circ/D - 1\bigr), \qquad
+  c = \bigl\lfloor (\lambda + 180^\circ)/D \bigr\rfloor \bmod (360^\circ/D),
+\end{equation}
+so a node shift $\lambda_0 = jD$ moves every template sample by exactly $j$ columns.
+
+% ---------------------------------------------------------------------------
+\section{Bounds}\label{sec:bound}
+
+\subsection{Displacement lemma}
+
+\begin{lemma}\label{lem:disp}
+Let $P(s;\alpha,\lambda_0)$ be the point at arc length $s$ from the node. For
+$|\alpha'-\alpha| \le D/2$ and $0 \le \lambda_0'-\lambda_0 \le D$,
+\[
+  \operatorname{dist}\bigl(P(s;\alpha,\lambda_0),\,P(s;\alpha',\lambda_0')\bigr)
+  \;\le\; \tfrac{D}{2}\,\max_{\alpha'',\,s'\le s}|m_{12}(s';\alpha'')| \;+\; D\,a,
+\]
+where $m_{12}$ is the reduced length of the geodesic from the node and $a$ the equatorial radius.
+\end{lemma}
+\begin{proof}
+Join the two parameter points by a straight segment and map it to the surface at fixed $s$. The length of
+the image bounds the geodesic distance. Along it, $|\partial P/\partial\lambda_0| = N\cos\varphi \le a$,
+since a change of node longitude is a rotation about the axis. The variation of the end point with the
+initial azimuth at fixed arc length is a Jacobi field orthogonal to the geodesic, of magnitude $|m_{12}|$
+(Gauss's lemma). Summing the two contributions over the segment gives the bound.
+\end{proof}
+
+The reduced length on the ellipsoid has a secular term, so we tabulated $\max|m_{12}|$ over two circuits
+for azimuths $0^\circ$--$90^\circ$ with GeographicLib \citep{karney2013}: its largest value on that grid
+is $1.0007\,a$ (Appendix~\ref{app:formulas}).
+The search takes, with $D$ in radians,
+\begin{equation}\label{eq:d}
+  d = 1.65\,a\,D = \tfrac{D}{2}\,(1.3\,a) + D\,a,
+\end{equation}
+the bound of Lemma~\ref{lem:disp} with $\max|m_{12}|$ replaced by $1.3\,a$, a margin of 30\%. The raster
+levels add \SI{0.2}{km} of slack: $d_\ell = 1.65\,a\,D_\ell + \SI{0.2}{km}$.
+On the sphere $|m_{12}| = R|\sin(s/R)| \le R$ and the lemma is exact. Sampled pairs of lines at cell
+corners reach at most 0.69 of $d$ (Appendix~\ref{app:checks}).
+
+\subsection{Raster stage}
+
+Let $W$ be the set of 30-arc-second cells ($\Delta = 30''$) that may contain the medium we travel in. For
+the sea, a cell is in $W$ unless its centre lies on land and no coastline passes through it; we rasterise
+coastlines with all touched cells and dilate them by one cell, so ``possibly water'' is a superset of every
+cell containing water. For the land, a cell is in $W$ if its centre is on land or a coastline passes through
+it (and, with lakes, it is not wholly inside a big lake). Level $\ell$ has cells of $D_\ell = 16'/2^\ell$,
+each pooling $f = D_\ell/\Delta$ fine cells per side. Its mask is
+\begin{equation}\label{eq:mask}
+  \begin{aligned}
+  M_\ell(I,J) = 1 \iff{} & \exists\,(r,c) \in W \text{ with } If - r_v \le r < (I{+}1)f + r_v\\
+  & \text{and } Jf - r_h(r) \le c < (J{+}1)f + r_h(r),
+  \end{aligned}
+\end{equation}
+with columns taken cyclically and
+\begin{equation}\label{eq:radii}
+  \begin{gathered}
+  r_v = \Bigl\lceil \frac{d_\ell}{\kappa\,\Delta} \Bigr\rceil + 1, \qquad
+  r_h(r) = \Bigl\lceil \frac{d_\ell}{\kappa\cos\varphi^*_r\,\Delta} \Bigr\rceil + 1,\\
+  \varphi^*_r = \max\bigl(|\varphi^{\rm top}_r|, |\varphi^{\rm bot}_r|\bigr) + d_\ell/\kappa,
+  \end{gathered}
+\end{equation}
+where $\varphi^{\rm top}_r, \varphi^{\rm bot}_r$ are the latitudes of fine row $r$'s edges and the whole row
+counts when $\varphi^*_r \ge 89^\circ$. So $M_\ell$ holds every cell within $d_\ell$ of $W$. The cell
+$\alpha \in [iD_\ell, (i{+}1)D_\ell]$, $\lambda_0 \in [jD_\ell, (j{+}1)D_\ell]$ (modulo $360^\circ$) uses the
+template of $\alpha_i = (i + \tfrac12)D_\ell$, sampled every
+\begin{equation}\label{eq:ds}
+  \delta_\ell = \tfrac12\,\kappa\,D_\ell \qquad (D_\ell \text{ in degrees})
+\end{equation}
+at cells $(r_k, c_k)$ given by \eqref{eq:rowcol}, and gets the bound
+\begin{equation}\label{eq:ubraster}
+  U_\ell(i,j) = (n^* + 1)\,\delta_\ell, \qquad
+  n^* = \text{the longest run of consecutive } k \text{ with } M_\ell(r_k,\ c_k + j) = 1.
+\end{equation}
+(The scan stops early once no remaining run can reach the bar; the value it then returns is below the bar,
+so the cell is dropped either way.)
+If any geodesic in the cell has a clear arc $[s_1,s_2]$, every template sample in $[s_1,s_2]$ lies within
+$d_\ell$ of a clear point (Lemma~\ref{lem:disp}) and is therefore in $M_\ell$, and the arc spans at most
+$n^*+1$ sample spacings. Starting from cells of $16'$, a cell with $U_\ell$ below the best verified length
+is dropped and the rest split into the four children $(2i+\epsilon_1,\ 2j+\epsilon_2)$,
+$\epsilon_1,\epsilon_2 \in \{0,1\}$, down to $30''$.
+
+\subsection{Sub-raster stage}
+
+Islets smaller than $2d$ vanish from $M_\ell$ (Figure~\ref{fig:raster}), which leaves the raster bound
+tens of kilometres above the truth (Table~\ref{tab:funnel}, Figure~\ref{fig:funnel}). Below $30''$ we use an exact test instead: a template point $p$
+\emph{blocks} a cell if the disc of radius $d$ around $p$ lies entirely in the forbidden medium. Then every
+geodesic in the cell is in the forbidden medium at that arc length, and the longest gap between blocking
+points bounds the cell. A point blocks if the raster shows every cell within $d$ as wholly forbidden, or,
+failing that, if it lies inside a forbidden polygon at a distance greater than $d$ from its edge
+(measured in degrees and converted to a guaranteed lower bound in kilometres). Each level halves $d$; we
+stop at $d \approx \SI{24}{m}$. In symbols, with $F$ the forbidden medium and $B(p,d)$ the disc of radius
+$d$ about $p$,
+\begin{equation}\label{eq:block}
+  p \text{ certified as blocking} \;\Longrightarrow\; B(p,d) \subset F, \qquad
+  U(\text{cell}) = \max_m\,(\sigma_{m+1} - \sigma_m),
+\end{equation}
+where $\sigma_1 < \dots < \sigma_{M-1}$ are the arc lengths of the template points certified as blocking,
+$\sigma_0 = 0$ and $\sigma_M = 2C$ close the interval, and $d$ is given by \eqref{eq:d}. The tests below are
+sufficient, not necessary: a point whose disc lies in $F$ but straddles two polygons may go uncertified,
+which only loosens the bound. The raster test certifies $p$ when its own $30''$ cell and every cell within
+$\lceil d'/(\kappa\Delta)\rceil$ rows and $\lceil d'/(\kappa\cos\varphi^*\Delta)\rceil$ columns of it are
+wholly forbidden, with $d' = d + \SI{5}{m}$ because the template there is interpolated linearly between
+exact points \SI{1}{km} apart, and $\varphi^*$ as in \eqref{eq:radii}; where $\varphi^* \ge 89^\circ$ it
+defers to the polygon test, which uses exact points. With $\rho$ the Euclidean distance in degrees from $p$ to the polygon's edge, it uses
+\begin{equation}\label{eq:kmbound}
+  \operatorname{dist}(p,\partial F) \;\ge\; \kappa\,\rho\,\cos\bigl(\min(|\varphi_p| + \rho,\ 90^\circ)\bigr).
+\end{equation}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\textwidth]{fig_raster.pdf}
+\caption{The raster stage at Cape Horn. (a) The $30''$ cells: land cells (centre on land), coast cells
+(touched by the coastline, dilated by one cell) and sea, with the OpenStreetMap coastline. (b--d) The
+upper-bound mask $M_\ell$ at three levels; a cell is ruled out only if everything within $d$ of it is land.
+Islands narrower than about $2d$ vanish. The Diego Ram\'irez Islands, \SI{\FVdiego}{km} from the sea record,
+are missing from every mask, so the raster stage cannot see what limits the record; the exact stage
+can.}
+\label{fig:raster}
+\end{figure}
+
+\subsection{Lower bounds and certification}
+
+Candidate lines are evaluated exactly: the geodesic is sampled every kilometre, consecutive samples are
+joined by latitude--longitude chords, and chords are tested against the polygons. On every line reported here, which
+all stay within \ang{60.3} of the equator, a chord strays at most \SI{3.5}{cm} from the curve, measured at
+chord midpoints (the error grows towards the poles: about \SI{11}{cm} for a line reaching \ang{80}); to certify the true curve, any chord within \SI{1}{m} of the forbidden
+medium counts as blocked, and the two ends of the clear arc are placed on \SI{1}{m} pieces of the curve,
+conservatively. In detail, with $s_k = k\cdot\SI{1}{km}$, chord $k$ joins $P(s_k)$ and $P(s_{k+1})$ in
+the longitude--latitude plane and is blocked if it comes within $\tau = \SI{1}{m}$ of $F$, tested as the
+degree radius
+\begin{equation}\label{eq:tol}
+  \rho_k = \frac{\tau/\kappa}{\cos\bigl(\min(\max(|\varphi_k|,|\varphi_{k+1}|) + 20\,\tau/\kappa,\ 89^\circ)\bigr)}
+\end{equation}
+($360^\circ$ within a degree of a pole). Over land, a chord is blocked if it comes within $\rho_k$ of the
+coastline or of a big lake, or if its midpoint is not on land. If $k_0 < k_1$ are consecutive blocked chords
+with the largest $k_1 - k_0$, both are cut into \SI{1}{m} pieces and
+\begin{equation}\label{eq:len}
+  L = s_{\rm end} - s_{\rm start},
+\end{equation}
+where $s_{\rm start}$ is the end of the last blocked piece of chord $k_0$ and $s_{\rm end}$ the start of the
+first blocked piece of chord $k_1$; if no piece of a bounding chord is blocked (it was blocked only through
+the tolerance), the whole chord is dropped: $s_{\rm start} = s_{k_0+1}$ or $s_{\rm end} = s_{k_1}$. The best certified $L$ is the lower bound; the largest $U$ among the cells
+that survive the last level is the ceiling, and the gap is the ceiling minus $L$.
+
+% ---------------------------------------------------------------------------
+\section{The sea}\label{sec:sea}
+\input{sea}
+
+% ---------------------------------------------------------------------------
+\section{The land}\label{sec:land}
+\input{land}
+
+% ---------------------------------------------------------------------------
+\section{Sensitivity and limitations}\label{sec:limits}
+\input{limits}
+
+% ---------------------------------------------------------------------------
+\section*{Acknowledgements}
+The author used AI systems throughout this work and takes responsibility for all of its contents. Claude
+Opus 5.5 (Anthropic) wrote and ran the search code and drafted the text; Claude Fable (Anthropic) reviewed
+the plan; Codex with GPT-6.1 (OpenAI) independently checked the code and the claims and found defects in
+the certification step, the land runs and the figures, all fixed; Gemini 4 Neon (Google) ran a separate blind search from the 2018 paper
+alone. Map data \copyright\ OpenStreetMap contributors, available under the Open Database License.
+
+\appendix
+\section{Data}\label{app:data}
+\input{data}
+
+\section{Checks}\label{app:checks}
+\input{checks}
+
+\section{Formulas for the measurements}\label{app:formulas}
+\input{formulas}
+
+\bibliographystyle{plainnat}
+\begin{thebibliography}{9}
+\bibitem[Anderson(2012)]{reddit2012} P.~Anderson (u/kepleronlyknows). The longest straight line you can
+  sail. r/MapPorn, Reddit, 2012.
+\bibitem[Chabukswar and Mukherjee(2018)]{chabukswar2018} R.~Chabukswar and K.~Mukherjee. Longest straight
+  line paths on water or land on the Earth. arXiv:1804.07389, 2018.
+\bibitem[Amante and Eakins(2009)]{etopo1} C.~Amante and B.~W. Eakins. ETOPO1 1 arc-minute global relief
+  model. NOAA Technical Memorandum NESDIS NGDC-24, 2009.
+\bibitem[{Guinness World Records}()]{guinness} Guinness World Records. Longest straight line that can be
+  sailed. Record 113423.
+\bibitem[Karney(2013)]{karney2013} C.~F.~F. Karney. Algorithms for geodesics. \emph{Journal of Geodesy},
+  87:43--55, 2013.
+\bibitem[{PROJ contributors}(2025)]{proj} PROJ contributors. PROJ coordinate transformation software.
+\bibitem[Wessel and Smith(1996)]{gshhg} P.~Wessel and W.~H.~F. Smith. A global, self-consistent,
+  hierarchical, high-resolution shoreline database. \emph{J. Geophys. Res.}, 101(B4):8741--8743, 1996.
+\bibitem[Luis(2025)]{gmtjl} J.~Luis. The longest sail. GMT.jl documentation tutorial, 2025.
+\end{thebibliography}
+
+\end{document}

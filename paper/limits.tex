@@ -1,0 +1,27 @@
+\paragraph{What the bounds rest on.} The ceilings follow from four inputs: the coastline
+polygons, the displacement lemma, the rasterisation of coastlines, and floating-point arithmetic. The lemma
+is proved up to a numerical bound on the reduced length, sampled at 91 azimuths and 4,001 distances
+(maximum $1.0007\,a$ against the $1.3\,a$ the search needs); the margin is wide, but the sampling is not a
+proof between samples. The rasteriser
+assumption, that every coastline point falls in a cell marked as coast, was tested on densified samples
+of coastline (Appendix~\ref{app:checks}); a one-cell dilation adds further margin.
+
+\paragraph{What the data rest on.} Every length here is a property of the coastline snapshot, not of the
+Earth. Both records are held in place by near misses of metres to tens of metres, so a mapping change of
+that size moves them: removing the \SI{1.4}{m} skim of Balochistan alone costs \SI{8}{km}. The accuracy of
+OpenStreetMap coastlines varies from place to place; GSHHG, derived from older charts, can be off by a few
+hundred metres \citep{gmtjl}. Section~\ref{sec:sea} therefore reports the GSHHG answer for the sea beside the OpenStreetMap
+one; we did not repeat the land searches on GSHHG. Tides, sand bars
+and harbour works are not modelled; ``land'' is whatever the dataset draws as land.
+
+\paragraph{Definitions that change the answer.} For the land problem the decisive choice is whether the
+Suez Canal separates Africa from Asia. OpenStreetMap maps it as sea; it is crossed by bridges and tunnels.
+We report both readings; a third version that also avoids lakes of at least \SI{100}{km^2} is left open.
+Rivers are not obstacles, except where GSHHG stores a stretch of river as a lake (the lake version
+only; Section~\ref{sec:land}), and below-sea-level dry land (the Qattara Depression, the Caspian
+lowlands, the Turpan Depression) is land, unlike in the elevation-based definition of
+\citep{chabukswar2018}.
+
+\paragraph{Earth model.} WGS84 geodesics are the straight lines of the reference ellipsoid. We do not
+model the geoid, which departs from the ellipsoid by up to about \SI{100}{m} in height; straight lines on
+the geoid itself would be a further refinement.

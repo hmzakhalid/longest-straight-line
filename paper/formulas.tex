@@ -1,0 +1,63 @@
+% Formulas behind the measurements reported in the text (src/on_earth.py, src/figures.py,
+% src/exact.py, src/common.py, src/check_lines.py, src/africa_bound.py, src/proof_m12.py, src/test_bound.py).
+Here $\mathrm{Direct}(P,\alpha,s)$ and $s_{12}(P,Q)$ denote the direct and inverse geodesic problems on WGS84
+\citep{karney2013}; the inverse problem also returns the azimuth from $P$ to $Q$.
+
+\paragraph{Length of a curve on WGS84.} A sphere-model line is sampled at $n = 6401$ points $P_i$, evenly
+spaced in $s$, and measured along the ellipsoid as
+\begin{equation}\label{eq:lenwgs}
+  L_{\rm WGS84} = \sum_{i=0}^{n-2} s_{12}(P_i, P_{i+1}).
+\end{equation}
+
+\paragraph{Bend and drift (Table~\ref{tab:sea}, Figure~\ref{fig:drift}).} With $t_i = \sum_{j<i}
+s_{12}(P_j,P_{j+1})$ and $\alpha_0$ the azimuth from $P_0$ to $P_1$, the comparison geodesic is
+$G_i = \mathrm{Direct}(P_0,\alpha_0,t_i)$, with forward azimuth $\tau_i$ at $G_i$. If $e_i$ and $\beta_i$ are
+the distance and azimuth from $G_i$ to $P_i$, the bend is $\max_i e_i$, and
+\begin{equation}\label{eq:drift}
+  y_i = -e_i \sin(\beta_i - \tau_i), \qquad x_i = e_i \cos(\beta_i - \tau_i)
+\end{equation}
+are the sideways offset (positive to the left of travel) and the along-track offset.
+
+\paragraph{Distance between two drawn lines (Figure~\ref{fig:map}).} For each sample $Q$ of one curve the
+nearest sample $Q'$ of the other, taken every \SI{0.5}{km}, is the one with the largest dot product of unit
+position vectors; the caption quotes $\max_Q s_{12}(Q,Q')$.
+
+\paragraph{Closest approach.} Around a pass at arc length $s_c$ the line is sampled every \SI{5}{m} (text)
+or \SI{1}{m} (Figure~\ref{fig:pinch}) and projected, with the nearby polygons, to an azimuthal equidistant
+projection centred on the line at $s_c$. The clearance is $\min_k \operatorname{dist}(x_k, F)$ in that plane.
+
+\paragraph{Lines given by end points.} A great circle through unit vectors $\mathbf p,\mathbf q$ has pole
+$\mathbf n = \mathbf p\times\mathbf q/|\mathbf p\times\mathbf q|$, node direction
+$\boldsymbol\nu = \hat{\mathbf z}\times\mathbf n/|\hat{\mathbf z}\times\mathbf n|$ and tangent
+$\mathbf t = \mathbf n\times\boldsymbol\nu$ there (both negated if $t_z < 0$, so that the line heads north).
+Then
+\begin{equation}\label{eq:ends}
+  \lambda_0 = \operatorname{atan2}(\nu_y, \nu_x), \qquad
+  \alpha = \operatorname{atan2}(\mathbf t\cdot\hat{\mathbf e},\ t_z), \qquad
+  \hat{\mathbf e} = (-\sin\lambda_0, \cos\lambda_0, 0),
+\end{equation}
+and if $\alpha < 0$ the same unoriented line is described by $(-\alpha, \lambda_0 + 180^\circ)$. A WGS84
+geodesic through two points leaves the first with the azimuth of the inverse problem; its northward node is
+found by bisection on $\varphi(s) = 0$ along the line, and $(\alpha,\lambda_0)$ are the azimuth and
+longitude there.
+
+\paragraph{Africa.} With $\mathcal B$ the longitude--latitude bounding box of mainland Africa's coastline
+points, every land line in mainland Africa is a minimising arc inside $\mathcal B$ (Section~\ref{sec:land}),
+so
+\begin{equation}\label{eq:africa}
+  L_{\rm Africa} \;\le\; \max_{p,q\,\in\,\partial\mathcal B} s_{12}(p,q) + \SI{12}{km},
+\end{equation}
+with $\partial\mathcal B$ sampled every $0.05^\circ$ and the \SI{12}{km} covering the sampling.
+
+\paragraph{Reduced length and displacement checks.} The constant in \eqref{eq:d} rests on
+\begin{equation}\label{eq:m12}
+  \max_{\alpha \in A,\ s \in S}\ |m_{12}(s;\alpha)|/a \approx 1.0007,
+\end{equation}
+tabulated with GeographicLib on the grid $A = \{0^\circ, 1^\circ, \dots, 90^\circ\}$, $S$ = 4,001 values of
+$s$ evenly spaced in $[0, 2C]$; between grid points it is not proven (Section~\ref{sec:limits}). The checks in Appendix~\ref{app:checks} report, for lines $(\alpha',\lambda_0')$ in a cell
+with template $(\alpha,\lambda_0)$, the ratio
+\begin{equation}\label{eq:ratio}
+  \max_{s \in S'}\ s_{12}\bigl(P(s;\alpha,\lambda_0),\ P(s;\alpha',\lambda_0')\bigr) \big/ d
+\end{equation}
+over 8,001 values $S'$ of $s$ evenly spaced in $[0, 2C]$ (on the sphere, with the great-circle distance on
+radius $R$).

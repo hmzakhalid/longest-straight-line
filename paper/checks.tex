@@ -1,0 +1,23 @@
+\paragraph{Displacement bound.} Over 400 random cells per case, at the raster levels $16'$, $2'$ and $30''$
+and at sub-raster cells of $15''$ and $0.47''$, the largest separation between a template and a line in
+its cell, at equal arc length over two circuits, was 0.67 of $d$ on the ellipsoid and 0.66 on the sphere.
+At cell corners, with the azimuth on a $2.5^\circ$ grid from $0^\circ$ to $90^\circ$, it was 0.689 on
+the ellipsoid and 0.677 on the sphere. The maximum reduced length over two circuits is $1.0007\,a$.
+
+\paragraph{Rasteriser.} \RASTERCHECK
+
+\paragraph{Reproducibility.} The OpenStreetMap rasters built independently on two machines are identical in
+their land (34.05\% of cells) and coast (0.28\%) fractions, from archives with identical hashes.
+
+\paragraph{Certification.} The chords used to test the reported lines stray at most \SI{3.5}{cm} from the curve at
+\SI{1}{km} spacing. Re-evaluating the record lines with every chord within \SI{1}{m} of land counted as
+blocked, and with their ends placed on \SI{1}{m} pieces of the curve, changes their lengths by \SI{4}{m}
+and \SI{2}{m}.
+
+\paragraph{Independent review.} Codex (GPT-6.1) was asked in several rounds to refute the claims against
+the code. The first round found that the chords alone did not certify the curve and that the ceilings were
+quoted without saying they rest on a numerically checked lemma; the second found that the endpoint pieces
+were not certified when a chord only came within the tolerance. Later rounds found that the filled Suez
+strip's cut ends were not marked as coast, that the deep-land test could over-claim near the poles, that a
+first version of the Africa cut removed part of Sinai, and two figure captions that compared the wrong
+curves. All were fixed before the results reported here.

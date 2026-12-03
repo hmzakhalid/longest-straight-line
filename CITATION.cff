@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this code or these results, please cite the paper."
+title: "Longest Straight-Line Paths over Sea and Land on the WGS84 Ellipsoid"
+type: software
+authors:
+  - given-names: Hamza
+    family-names: Bin Khalid
+repository-code: "https://github.com/hmzakhalid/longest-straight-line"
+license: MIT
+date-released: "2026-12-03"
+keywords:
+  - geodesics
+  - WGS84
+  - branch and bound
+  - OpenStreetMap
+  - coastline

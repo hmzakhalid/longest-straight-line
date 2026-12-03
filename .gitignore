@@ -1,0 +1,9 @@
+data/
+.venv/
+__pycache__/
+*.pyc
+logs/
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/arxiv.tar.gz

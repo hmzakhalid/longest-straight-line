@@ -9,14 +9,14 @@
 \PassOptionsToPackage{hyphens}{url}
 \usepackage[colorlinks=true,allcolors=blue!45!black]{hyperref}
 \usepackage[numbers]{natbib}
-\sisetup{group-separator={,},group-minimum-digits=4}
+\sisetup{group-separator={,},group-minimum-digits=4,group-digits=integer}
 % headline values, used in the abstract and the sections
 \newcommand{\SEAOSM}{\SI{32079.93}{km}}
 \newcommand{\SEAGAP}{\SI{127}{m}}
 \input{figvals}
 \newcommand{\LANDEURASIA}{\SI{11266.93}{km}}
 \newcommand{\LANDEURASIAUB}{\SI{11267.50}{km}}
-\newcommand{\LANDABSTRACT}{Over land, if the Suez Canal may be crossed, the best certified geodesic runs \SI{13630.37}{km} from Liberia to Fujian, China, with every geodesic bounded by \SI{13637.0}{km}: 2,389 km longer than the 2018 land line. With the coastline as mapped, the best is a geodesic in the 2018 Portugal--China corridor, \LANDEURASIA{} (bound \LANDEURASIAUB).}
+\newcommand{\LANDABSTRACT}{Over land, if the Suez Canal may be crossed anywhere, the best certified geodesic runs \SI{13630.37}{km} from Liberia to Fujian, China, with every geodesic bounded by \SI{13637.0}{km}: 2,389 km longer than the 2018 land line. With the coastline as mapped, the best is a geodesic in the 2018 Portugal--China corridor, \LANDEURASIA{} (bound \LANDEURASIAUB).}
 \newcommand{\GSHHGSEAROWS}{\midrule GSHHG: our OpenStreetMap record line & 32,071.1 & 32,071.1 & 0 \\ \textbf{GSHHG: best geodesic (this search)} & \textbf{\GSHHGSEA} & \textbf{\GSHHGSEA} & \textbf{0} \\}
 \newcommand{\GSHHGSEA}{32,078.07}
 \newcommand{\RASTERCHECK}{Densifying 20,000 random coastline lines to about \SI{50}{m} spacing gave 2,457,150 points for OpenStreetMap and 5,230,177 for GSHHG; none fell outside a coast cell.}
@@ -80,7 +80,7 @@ This note removes all three. Our contributions:
 \caption{The longest straight lines found, on the OpenStreetMap coastline of 2 December 2026. Sea: the
 WGS84 geodesic record and the 2018 great circle. They look alike at this scale but are different lines: the
 2018 curve passes up to \SI{\FVmapsep}{km} from the record, and bends up to \SI{\FVdrift}{km} away from the
-geodesic that shares its own start and heading (Figure~\ref{fig:drift}). Land: the record if the Suez Canal may be crossed (Liberia to Fujian) and the record
+geodesic that shares its own start and heading (Figure~\ref{fig:drift}). Land: the record if the Suez Canal may be crossed anywhere (Liberia to Fujian) and the record
 with the coastline as mapped (Portugal to Fujian). Coastlines in this and all later maps: \copyright\ OpenStreetMap contributors, \url{https://www.openstreetmap.org/copyright}.}
 \label{fig:map}
 \end{figure}
@@ -284,7 +284,7 @@ with the largest $k_1 - k_0$, both are cut into \SI{1}{m} pieces and
 where $s_{\rm start}$ is the end of the last blocked piece of chord $k_0$ and $s_{\rm end}$ the start of the
 first blocked piece of chord $k_1$; if no piece of a bounding chord is blocked (it was blocked only through
 the tolerance), the whole chord is dropped: $s_{\rm start} = s_{k_0+1}$ or $s_{\rm end} = s_{k_1}$. The best certified $L$ is the lower bound; the largest $U$ among the cells
-that survive the last level is the ceiling, and the gap is the ceiling minus $L$.
+that survive the last level is the ceiling, and the gap is the ceiling minus $L$. Table~\ref{tab:budget} in Appendix~\ref{app:checks} collects every source of numerical error in one budget.
 
 % ---------------------------------------------------------------------------
 \section{The sea}\label{sec:sea}
@@ -300,8 +300,8 @@ that survive the last level is the ceiling, and the gap is the ceiling minus $L$
 
 % ---------------------------------------------------------------------------
 \section*{Acknowledgements}
-The author used AI systems throughout this work and takes responsibility for all of its contents. Claude
-Opus 5.5 (Anthropic) wrote and ran the search code and drafted the text; Claude Fable (Anthropic) reviewed
+The author used AI tools to accelerate this work and takes responsibility for all of its contents. Under
+the author's direction, Claude Opus 5.5 (Anthropic) wrote and ran the search code and drafted the text; Claude Fable (Anthropic) reviewed
 the plan; Codex with GPT-6.1 (OpenAI) independently checked the code and the claims and found defects in
 the certification step, the land runs and the figures, all fixed; Gemini 4 Neon (Google) ran a separate blind search from the 2018 paper
 alone. Map data \copyright\ OpenStreetMap contributors, available under the Open Database License

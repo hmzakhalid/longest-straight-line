@@ -20,7 +20,7 @@ OpenStreetMap coastline of 2 December 2026, WGS84 geodesics.
 | Question | Longest line | No geodesic is longer than | From → to |
 |---|---:|---:|---|
 | Sea: never touch land | **32,079.93 km** | 32,080.06 km | Sonmiani, Pakistan (25.4700°N 66.5661°E) → east Kamchatka (58.3359°N 162.1130°E) |
-| Land: Suez Canal may be crossed | **13,630.37 km** | 13,637.0 km | Liberia (6.6489°N 11.2236°W) → Fujian, China (25.4720°N 119.6070°E) |
+| Land: Suez Canal may be crossed anywhere | **13,630.37 km** | 13,637.0 km | Liberia (6.6489°N 11.2236°W) → Fujian, China (25.4720°N 119.6070°E) |
 | Land: coastline as mapped | **11,266.93 km** | 11,267.50 km | Cape St. Vincent, Portugal (37.0225°N 8.9970°W) → Jinjiang, China (24.5576°N 118.6523°E) |
 | Land: also avoid lakes ≥ 100 km² | 8,580 km (best found) | open | not solved; see the paper, Section 6 |
 
@@ -192,6 +192,6 @@ arXiv version appears, cite:
 
 ## Acknowledgements
 
-The author used AI systems throughout this work. Claude (Anthropic) wrote and ran the search code and
+The author used AI tools to accelerate this work. Under the author's direction, Claude (Anthropic) wrote and ran the search code and
 drafted the paper. Codex (OpenAI) independently checked the code and the claims. Gemini (Google) ran a
 separate blind search from the 2018 paper alone. The paper's acknowledgements give the details.

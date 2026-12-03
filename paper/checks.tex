@@ -14,6 +14,47 @@ their land (34.05\% of cells) and coast (0.28\%) fractions, from archives with i
 blocked, and with their ends placed on \SI{1}{m} pieces of the curve, changes their lengths by \SI{4}{m}
 and \SI{2}{m}.
 
+\paragraph{Error budget.} Table~\ref{tab:budget} lists every source of numerical error. The tolerance and the end
+trimming make the lengths conservative; every other source is bounded and far smaller. The ceilings are conservative if the displacement lemma
+holds, and that lemma is checked numerically, not proved.
+
+\begin{table}[htb]
+\centering
+\caption{Error budget for the reported lengths $L$ and ceilings $U$.}
+\label{tab:budget}
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}p{0.4\textwidth}>{\raggedright\arraybackslash}p{0.32\textwidth}}
+\toprule
+Source & Size & Effect \\
+\midrule
+Geodesic positions & PROJ's implementation of Karney's algorithm, with errors of about \SI{15}{nm} on
+  WGS84 \citep{karney2013}; one template per azimuth, rotated in longitude, which is exact by symmetry &
+  Negligible \\
+Chords between samples & At most \SI{3.5}{cm} from the curve at \SI{1}{km} spacing, on every reported line &
+  Absorbed by $\tau = \SI{1}{m}$: inside a certified stretch the curve keeps at least \SI{0.96}{m} from the
+  forbidden medium \\
+Distance test & Made in degrees with radius $\rho_k$ (\ref{eq:tol}), never below \SI{1}{m} in any direction:
+  \SI{110.5}{km} per degree is below the shortest degree of latitude (\SI{110.574}{km}), and the cosine is
+  taken at a raised latitude & Conservative \\
+Polygon geometry & Edges straight in longitude and latitude, as stored; GEOS distances in double precision &
+  Negligible against $\tau$ \\
+End points & Each end on the first or last \SI{1}{m} piece of the curve that meets the tolerance &
+  Shortens $L$ \\
+All of the above, measured & Plain minus certified length: \SI{4}{m} for the sea record, \SI{2}{m} for each
+  land record & $L$ is the certified value \\
+Printed parameters & $\alpha$ and $\lambda_0$ to $10^{-5}$ degrees & Re-evaluated, they give the certified
+  lengths to within \SI{1}{m} \\
+Ceilings & Displacement lemma checked on samples (worst 0.689 of $d$ against the 1 used) and the raster
+  check above; printed values rounded up & Sound if the lemma holds \\
+Clearances in the text & Minima over \SI{5}{m} samples (\SI{1}{m} in Figure~\ref{fig:pinch}), in an
+  azimuthal equidistant projection with scale error below $1.1\times10^{-7}$ within \SI{5}{km} of its centre &
+  Descriptive only: may exceed the true minimum by half the spacing \\
+Coastline data & Not a numerical error: the sea records on OpenStreetMap and GSHHG differ by
+  \SI{1.86}{km} & Far larger than every term above \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \paragraph{Independent review.} Codex (GPT-6.1) was asked in several rounds to refute the claims against
 the code. The first round found that the chords alone did not certify the curve and that the ceilings were
 quoted without saying they rest on a numerically checked lemma; the second found that the endpoint pieces

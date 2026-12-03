@@ -8,3 +8,4 @@ paper/*.log
 paper/*.out
 paper/arxiv.tar.gz
 results/
+lean/.lake/

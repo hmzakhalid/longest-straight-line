@@ -71,6 +71,7 @@ The paper has the full method, with a formula for every measurement (Sections 3â
 | [`scripts/`](scripts/) | Download the data, build rasters, run a configuration end to end, package the paper for arXiv. |
 | [`out/`](out/) | Results as JSON. The OpenStreetMap sea run is at the top level; other runs are in `out/<dataset>-<medium>[-suezfilled][-lakesN][-eurasia]/`. |
 | [`paper/`](paper/) | LaTeX source, figures and the built PDF. |
+| [`lean/`](lean/) | Lean 4 proofs of the logic of the upper bounds, with Mathlib; each geometric fact the proofs take as given is a labelled hypothesis. Start with [`StraightLine/Summary.lean`](lean/StraightLine/Summary.lean). |
 | [`site/`](site/) | The interactive globe, published to [GitHub Pages](https://hmzakhalid.github.io/longest-straight-line/). Locally: `python3 -m http.server -d site`. |
 
 Key result files:
@@ -168,6 +169,14 @@ scripts/make_arxiv.sh                              # paper/arxiv.tar.gz; stops i
 ```
 
 To redraw the published figures from the published results, use `$PY src/figures.py out paper`.
+
+**Lean proofs:**
+
+```bash
+cd lean && lake exe cache get && lake build     # prints the axioms each theorem uses
+```
+
+See [`lean/README.md`](lean/README.md) for what is proved and what is taken as given.
 
 Software versions are pinned in [`requirements.txt`](requirements.txt), matching the paper's
 Appendix A.
